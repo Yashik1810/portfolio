@@ -1,0 +1,1118 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description"
+    content="Yashik Garg, full-stack software engineer. Explore distributed job execution, visual publishing, and operational systems through interactive engineering case studies.">
+  <meta name="theme-color" content="#f7f7f0">
+  <title>Yashik Garg · Software Engineer</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <script src="storefront.js" defer></script>
+  <script src="dropdown.js" defer></script>
+  <script src="portfolio.js" defer></script>
+  <script src="stack-board.js" defer></script>
+  <script src="visitor.js" defer></script>
+  <script src="assets/hevy-workouts.js" defer></script>
+  <script src="off-the-record.js" defer></script>
+</head>
+
+<body>
+  <div class="startup-loader" id="startup-loader" hidden>
+    <div class="startup-content">
+      <canvas id="startup-doodle" width="360" height="188" aria-hidden="true"></canvas>
+      <p id="startup-line">Engineering from interface to infrastructure.</p>
+      <div class="startup-progress" aria-hidden="true"></div>
+    </div>
+  </div>
+  <script src="startup.js"></script>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <button type="button" class="button mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Open navigation"
+        aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false" hidden><span class="menu-bars"
+          aria-hidden="true"></span></button>
+      <a class="brand" href="#top">Yashik <span>Garg</span></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#work">Work</a>
+        <a href="#experience">Experience</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="button theme-button" data-theme-toggle aria-label="Dark mode" aria-pressed="false"
+          title="Toggle dark mode"><span aria-hidden="true" data-theme-icon>☾</span></button>
+        <a class="button resume-button" href="assets/Yashik_Garg_Resume.pdf" target="_blank" rel="noopener">Résumé <span
+            aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </header>
+  <dialog class="mobile-menu" id="mobile-menu" aria-labelledby="mobile-menu-title">
+    <div class="mobile-menu-heading">
+      <h2 id="mobile-menu-title">Menu</h2>
+      <form method="dialog">
+        <button type="submit" class="button mobile-menu-close" aria-label="Close navigation" autofocus><span
+            aria-hidden="true">×</span></button>
+      </form>
+    </div>
+  </dialog>
+  <main id="main">
+    <section class="hero wrap" id="top" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="signal"></span> Full-stack software engineer</p>
+        <h1 id="hero-title">I build software<br class="hero-break"> teams <em>run on.</em></h1>
+        <p class="hero-description">I’m <span id="hero-name">Yashik Garg</span>. I work across the stack, from the
+          interfaces people use to the services and data behind them.</p>
+        <div class="actions">
+          <a class="button primary" href="#work">Explore my work <span aria-hidden="true">↘</span></a>
+          <a class="button text-button" href="https://github.com/Yashik1810" target="_blank" rel="noopener">GitHub <span
+              aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <section class="hero-art" aria-labelledby="stack-explorer-title">
+        <header class="art-header">
+          <h2 class="eyebrow" id="stack-explorer-title"><span class="signal" aria-hidden="true"></span> Explore the
+            stack</h2>
+          <div class="art-controls" role="tablist" aria-label="Stack layers">
+            <button type="button" id="stack-interface-tab" role="tab" aria-selected="true"
+              aria-controls="stack-interface" tabindex="0">Interface</button>
+            <button type="button" id="stack-platform-tab" role="tab" aria-selected="false"
+              aria-controls="stack-platform" tabindex="-1">Platform</button>
+            <button type="button" id="stack-infrastructure-tab" role="tab" aria-selected="false"
+              aria-controls="stack-infrastructure" tabindex="-1">Infrastructure</button>
+          </div>
+        </header>
+        <div class="art-panel" id="stack-interface" role="tabpanel" aria-labelledby="stack-interface-tab">
+          <img src="assets/hero-interface.webp" alt="" width="1320" height="880" fetchpriority="high">
+          <div class="art-caption">
+            <p>Visual editors and publishing tools</p>
+            <a href="#vsb">Try the site builder <span aria-hidden="true">↘</span></a>
+          </div>
+        </div>
+        <div class="art-panel" id="stack-platform" role="tabpanel" aria-labelledby="stack-platform-tab" hidden>
+          <img src="assets/hero-platform.webp" alt="" width="1320" height="880" fetchpriority="low">
+          <div class="art-caption">
+            <p>APIs, permissions, and data models</p>
+            <a href="#workspace-platform">Explore the architecture <span aria-hidden="true">↘</span></a>
+          </div>
+        </div>
+        <div class="art-panel" id="stack-infrastructure" role="tabpanel" aria-labelledby="stack-infrastructure-tab"
+          hidden>
+          <img src="assets/hero-infrastructure.webp" alt="" width="1320" height="880" fetchpriority="low">
+          <div class="art-caption">
+            <p>Workers, queues, and job recovery</p>
+            <a href="#agenoria">Trace a job in Agenoria <span aria-hidden="true">↘</span></a>
+          </div>
+        </div>
+      </section>
+    </section>
+    <section class="wrap stack-section" id="core-technologies" aria-labelledby="stack-title">
+      <div class="stack-heading">
+        <h2 id="stack-title">Tools I build with<span class="period">.</span></h2>
+      </div>
+      <div class="stack-board">
+        <canvas class="stack-traces" aria-hidden="true"></canvas>
+        <div class="stack-layout">
+          <div class="stack-processor" aria-hidden="true"><span class="stack-die"></span></div>
+          <section class="stack-bank">
+            <h3>Languages</h3>
+            <ul>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/java.svg" alt="" width="29" height="29"><span class="sr-only">Java</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/typescript.svg" alt="" width="29" height="29"><span class="sr-only">TypeScript</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/javascript.svg" alt="" width="29" height="29"><span class="sr-only">JavaScript</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/sql.svg" alt="" width="29" height="29"><span class="sr-only">SQL</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/python.svg" alt="" width="29" height="29"><span class="sr-only">Python</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/cplusplus.svg" alt="" width="29" height="29"><span class="sr-only">C/C++</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/html5.svg" alt="" width="29" height="29"><span class="sr-only">HTML</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/css3.svg" alt="" width="29" height="29"><span class="sr-only">CSS</span></button></li>
+            </ul>
+          </section>
+          <section class="stack-bank">
+            <h3>Backend &amp; web</h3>
+            <ul>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/spring.svg" alt="" width="29" height="29"><span class="sr-only">Spring Boot</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/rest.svg" alt="" width="29" height="29"><span class="sr-only">REST APIs</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/deno.svg" alt="" width="29" height="29"><span class="sr-only">Deno</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/nodejs.svg" alt="" width="29" height="29"><span class="sr-only">Node.js</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/express.svg" alt="" width="29" height="29" data-invert><span class="sr-only">Express.js</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/react.svg" alt="" width="29" height="29"><span class="sr-only">React</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/astro.svg" alt="" width="29" height="29"><span class="sr-only">Astro</span></button></li>
+            </ul>
+          </section>
+          <section class="stack-bank">
+            <h3>Data</h3>
+            <ul>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/postgresql.svg" alt="" width="29" height="29"><span class="sr-only">PostgreSQL</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/mysql.svg" alt="" width="29" height="29"><span class="sr-only">MySQL</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/mongodb.svg" alt="" width="29" height="29"><span class="sr-only">MongoDB</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/drizzle.svg" alt="" width="29" height="29"><span class="sr-only">Drizzle</span></button></li>
+            </ul>
+          </section>
+          <section class="stack-bank">
+            <h3>Infrastructure</h3>
+            <ul>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/amazonwebservices.svg" alt="" width="29" height="29"><span class="sr-only">AWS</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/linux.svg" alt="" width="29" height="29"><span class="sr-only">Linux/Unix</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/redis.svg" alt="" width="29" height="29"><span class="sr-only">Redis</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/apachekafka.svg" alt="" width="29" height="29" data-invert><span class="sr-only">Apache Kafka</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/docker.svg" alt="" width="29" height="29"><span class="sr-only">Docker</span></button></li>
+            </ul>
+          </section>
+          <section class="stack-bank">
+            <h3>AI &amp; ML</h3>
+            <ul>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/llm.svg" alt="" width="29" height="29"><span class="sr-only">LLM API integration</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/rag.svg" alt="" width="29" height="29"><span class="sr-only">RAG</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/cnn.svg" alt="" width="29" height="29"><span class="sr-only">CNNs</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/pytorch.svg" alt="" width="29" height="29"><span class="sr-only">PyTorch</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/tensorflow.svg" alt="" width="29" height="29"><span class="sr-only">TensorFlow</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/scikitlearn.svg" alt="" width="29" height="29"><span class="sr-only">Scikit-learn</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/opencv.svg" alt="" width="29" height="29"><span class="sr-only">OpenCV</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/generative.svg" alt="" width="29" height="29"><span class="sr-only">Generative AI</span></button></li>
+            </ul>
+          </section>
+          <section class="stack-bank">
+            <h3>Tools &amp; testing</h3>
+            <ul>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/gradle.svg" alt="" width="29" height="29" data-invert><span class="sr-only">Gradle</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/jenkins.svg" alt="" width="29" height="29"><span class="sr-only">Jenkins</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/git.svg" alt="" width="29" height="29"><span class="sr-only">Git</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/github.svg" alt="" width="29" height="29" data-invert><span class="sr-only">GitHub</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/posthog.svg" alt="" width="29" height="29"><span class="sr-only">PostHog</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/playwright.svg" alt="" width="29" height="29"><span class="sr-only">Playwright</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/postman.svg" alt="" width="29" height="29"><span class="sr-only">Postman</span></button></li>
+              <li><button type="button" class="stack-chip" aria-pressed="false"><img src="assets/stack-icons/bruno.svg" alt="" width="29" height="29"><span class="sr-only">Bruno</span></button></li>
+            </ul>
+          </section>
+        </div>
+        <div class="stack-tooltip" aria-hidden="true" hidden></div>
+      </div>
+    </section>
+    <section class="work wrap" id="work" aria-labelledby="work-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span class="section-marker"></span> Project portfolio</p>
+          <h2 id="work-title">Selected work<span class="period">.</span></h2>
+        </div>
+        <div class="filters" role="group" aria-label="Filter projects">
+          <button type="button" data-filter="all" aria-pressed="true">All work</button>
+          <button type="button" data-filter="product" aria-pressed="false">Product</button>
+          <button type="button" data-filter="platform" aria-pressed="false">Platform</button>
+          <button type="button" data-filter="personal" aria-pressed="false">Personal</button>
+        </div>
+      </div>
+      <p class="sr-only" id="filter-status" aria-live="polite"></p>
+      <div class="projects">
+        <article class="platform-map" id="workspace-platform" data-category="platform" aria-labelledby="platform-title">
+          <div class="platform-copy">
+            <p class="eyebrow"><span class="section-marker"></span> Architecture breakdown</p>
+            <h3 id="platform-title">Workspace platform</h3>
+            <p>A multi-workspace platform for publishing, commerce, workflow automation, and analytics. The workspace
+              app talks to specialized services through a shared gateway.</p>
+            <nav class="platform-links" aria-label="Featured platform contributions">
+              <a class="text-link" href="#agenoria">Execution service <span aria-hidden="true">↓</span></a>
+              <a class="text-link" href="#vertumnus">Vertumnus <span aria-hidden="true">↓</span></a>
+              <a class="text-link" href="#vsb">Visual Site Builder <span aria-hidden="true">↓</span></a>
+              <a class="text-link" href="#client-work">Client work <span aria-hidden="true">↓</span></a>
+            </nav>
+          </div>
+          <div class="platform-panel">
+            <div class="demo-switch" role="group" aria-label="Microservice groups">
+              <button type="button" data-platform-route="core" aria-pressed="true">Core</button>
+              <button type="button" data-platform-route="publishing" aria-pressed="false">Publishing</button>
+              <button type="button" data-platform-route="mcp" aria-pressed="false">MCP tools</button>
+              <button type="button" data-platform-route="workflow" aria-pressed="false">Execution</button>
+              <button type="button" data-platform-route="analytics" aria-pressed="false">Data &amp; analytics</button>
+              <button type="button" data-platform-route="testing" aria-pressed="false">Operations</button>
+            </div>
+            <div class="service-grid" id="platform-services" role="group" aria-label="Components in this group">
+              <button type="button" data-service="neptune" aria-pressed="true"
+                aria-controls="service-detail"><strong>Neptune</strong><span>Workspace UI</span></button>
+              <button type="button" data-service="fides" aria-pressed="false"
+                aria-controls="service-detail"><strong>Fides</strong><span>API gateway</span></button>
+              <button type="button" data-service="orcus" aria-pressed="false"
+                aria-controls="service-detail"><strong>Orcus</strong><span>Identity</span></button>
+              <button type="button" data-service="pluto" aria-pressed="false"
+                aria-controls="service-detail"><strong>Pluto</strong><span>Product backend</span></button>
+            </div>
+            <div id="service-detail" class="service-detail" aria-live="polite">
+              <h4 id="service-name">Neptune · Workspace UI</h4>
+              <p id="service-description">React workspace app for site editing, structured content, catalogues, workflow
+                authoring, and dashboards.</p>
+            </div>
+            <p class="platform-description" id="platform-detail">Neptune sends workspace requests through Fides. Orcus
+              supplies identity and Pluto handles product rules and workspace data.</p>
+          </div>
+        </article>
+        <article class="architecture-feature" id="agenoria" data-category="platform" aria-labelledby="agenoria-title">
+          <div class="architecture-heading">
+            <div>
+              <p class="eyebrow feature-label"><span class="signal"></span> Workspace platform · Execution
+                infrastructure</p>
+              <h3 id="agenoria-title">Agenoria</h3>
+              <p class="architecture-lede">A distributed execution service for long-running JavaScript and TypeScript
+                jobs.</p>
+            </div>
+            <dl class="architecture-proof">
+              <div>
+                <dt>Workspaces</dt>
+                <dd>18</dd>
+              </div>
+              <div>
+                <dt>Prior runs reviewed</dt>
+                <dd>11,873</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="architecture-lab" aria-labelledby="lab-title">
+            <div class="lab-toolbar">
+              <div>
+                <p class="eyebrow" id="lab-title">Simulated execution trace</p>
+                <p class="lab-job">ETL-042 <span>·</span> catalogue import</p>
+              </div>
+              <div class="lab-actions">
+                <div class="lab-scenario">
+                  <label for="trace-scenario">Scenario</label>
+                  <select id="trace-scenario">
+                    <option value="success">Successful run</option>
+                    <option value="timeout">Timeout</option>
+                    <option value="memory">Memory limit</option>
+                    <option value="network">Network access</option>
+                    <option value="cpu">CPU utilization</option>
+                    <option value="storage">Storage limit</option>
+                    <option value="retry">Worker retry</option>
+                  </select>
+                </div>
+                <button type="button" class="button" id="replay-retry">Replay worker retry</button>
+              </div>
+            </div>
+            <ol class="architecture-flow" aria-label="Execution stages">
+              <li><button type="button" data-stage="0" aria-controls="trace-inspector" aria-pressed="true"
+                  aria-current="step"><span class="stage-icon"
+                    aria-hidden="true">▣</span><strong>Neptune</strong><span>Admin UI</span></button></li>
+              <li><button type="button" data-stage="1" aria-controls="trace-inspector" aria-pressed="false"><span
+                    class="stage-icon" aria-hidden="true">⇥</span><strong>Agenoria API</strong><span>Submit
+                    job</span></button></li>
+              <li><button type="button" data-stage="2" aria-controls="trace-inspector" aria-pressed="false"><span
+                    class="stage-icon" aria-hidden="true">≡</span><strong>RabbitMQ</strong><span>Durable
+                    queue</span></button></li>
+              <li><button type="button" data-stage="3" aria-controls="trace-inspector" aria-pressed="false"><span
+                    class="stage-icon" aria-hidden="true">⌕</span><strong>Valkey</strong><span>Capacity
+                    lease</span></button></li>
+              <li><button type="button" data-stage="4" aria-controls="trace-inspector" aria-pressed="false"><span
+                    class="stage-icon" aria-hidden="true">›_</span><strong>Deno worker</strong><span>Isolated
+                    run</span></button></li>
+              <li><button type="button" data-stage="5" aria-controls="trace-inspector" aria-pressed="false"><span
+                    class="stage-icon" aria-hidden="true">▤</span><strong>PostgreSQL</strong><span>Execution
+                    state</span></button></li>
+            </ol>
+            <div class="trace-inspection">
+              <div class="trace-inspector" id="trace-inspector" aria-live="polite">
+                <p class="eyebrow" id="trace-component">Neptune · Admin UI</p>
+                <h4 id="trace-title">Submit and monitor a job</h4>
+                <p id="trace-detail">The workspace UI exposes job submission, execution status, and live logs to
+                  operators.</p>
+              </div>
+              <section class="trace-log" id="retry-log" aria-labelledby="retry-log-title" hidden>
+                <h4 class="eyebrow" id="retry-log-title">Sample retry · Event log</h4>
+                <ol id="retry-events"></ol>
+              </section>
+            </div>
+            <div class="lab-controls">
+              <div class="trace-report" role="status">
+                <span id="trace-state" class="trace-state"><span class="signal" aria-hidden="true"></span><span
+                    id="trace-state-label">Ready</span></span>
+                <span id="trace-message">Sample job ready to submit.</span>
+              </div>
+              <button type="button" class="button primary" id="advance-run">Submit job <span
+                  aria-hidden="true">→</span></button>
+            </div>
+          </div>
+          <div class="architecture-foot">
+            <p><strong>My work</strong> I integrated queue dispatch, concurrency leases, guarded state updates, and live
+              logs, and tested the job lifecycle.</p>
+            <button type="button" class="text-link" data-case="agenoria">Read engineering notes <span
+                aria-hidden="true">↗</span></button>
+          </div>
+        </article>
+        <div class="systems-grid">
+          <article class="system-card" data-category="product platform">
+            <p class="eyebrow">Workspace UI</p>
+            <h3>Configuration-driven UI</h3>
+            <p>Workspace configuration controls which capabilities and views a shared application exposes.</p>
+            <div class="system-example" aria-hidden="true"><span>Workspace config</span><b>→</b><span>Enabled
+                views</span></div>
+            <button type="button" class="text-link" data-case="workspace-ui">Explore configuration <span
+                aria-hidden="true">↗</span></button>
+          </article>
+          <article class="system-card" data-category="product platform">
+            <p class="eyebrow">Editorial automation</p>
+            <h3>Blogs Automation Management</h3>
+            <p>BAM brings blog drafts, publishing, and supported automation actions into the workspace.</p>
+            <div class="system-example" aria-hidden="true">
+              <span>Draft</span><b>→</b><span>Publish</span><b>→</b><span>Deliver</span>
+            </div>
+            <button type="button" class="text-link" data-case="bam">Explore blog workflows <span
+                aria-hidden="true">↗</span></button>
+          </article>
+          <article class="system-card" data-category="product platform">
+            <p class="eyebrow">Content &amp; customer data</p>
+            <h3>CMS &amp; CRM services</h3>
+            <p>Structured content, SEO settings, and URL redirects alongside workspace-scoped customer and lead
+              workflows.</p>
+            <div class="system-example" aria-hidden="true"><span>SEO metadata</span><b>·</b><span>URL redirects</span>
+            </div>
+            <button type="button" class="text-link" data-case="content-crm">Explore service boundaries <span
+                aria-hidden="true">↗</span></button>
+          </article>
+          <article class="system-card" id="vertumnus" data-category="product platform">
+            <p class="eyebrow">Assistant integrations</p>
+            <h3>Vertumnus</h3>
+            <p>An MCP service that gives external assistants workspace-scoped access to analytics and supported CMS,
+              blog, and media operations.</p>
+            <div class="system-example" aria-hidden="true"><span>MCP
+                client</span><b>→</b><span>Gateway</span><b>→</b><span>Workspace API</span></div>
+            <button type="button" class="text-link" data-case="vertumnus">Trace a tool call <span
+                aria-hidden="true">↗</span></button>
+          </article>
+        </div>
+        <article class="feature vsb-feature" id="vsb" data-category="product platform">
+          <div class="feature-copy">
+            <p class="eyebrow feature-label"><span class="signal"></span> Workspace platform · Publishing</p>
+            <h3>Visual Site Builder</h3>
+            <p class="project-subtitle">From a widget to a published storefront</p>
+            <p>I built core pieces of the editor, shared renderer, and release delivery. Published pages combine
+              reusable layouts with catalogue data and preserve storefront actions such as cart and quotation.</p>
+            <ul class="tags" aria-label="Visual Site Builder technologies">
+              <li>React</li>
+              <li>TypeScript</li>
+              <li>Publishing</li>
+            </ul>
+            <div class="feature-actions">
+              <button type="button" class="button primary" data-case="builder">Read case study <span
+                  aria-hidden="true">↗</span></button>
+              <a class="text-link" href="#builder">Open guided demo <span aria-hidden="true">↓</span></a>
+            </div>
+          </div>
+          <div class="builder" id="builder" aria-label="Visual site builder demo">
+            <div class="builder-top">
+              <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <span class="builder-title">Studio editor / Home</span><span class="sample-label">SAMPLE WORKSPACE</span>
+            </div>
+            <div class="builder-tutorial">
+              <div class="tutorial-caption" role="status">
+                <p class="eyebrow" id="tutorial-step">Builder walkthrough</p>
+                <p id="tutorial-description">The tutorial starts when this editor comes into view. Skip to explore the
+                  layers yourself.</p>
+              </div>
+              <div class="tutorial-actions">
+                <button type="button" class="button primary" id="tutorial-play">Play tutorial <span
+                    aria-hidden="true">▷</span></button>
+                <button type="button" class="button" id="tutorial-next">Next step <span
+                    aria-hidden="true">→</span></button>
+                <button type="button" class="button tutorial-skip" id="tutorial-skip">Skip tutorial</button>
+              </div>
+            </div>
+            <div class="builder-controls">
+              <div class="builder-modes" role="group" aria-label="Builder view">
+                <button type="button" data-mode="edit" aria-pressed="true">Design</button>
+                <button type="button" data-mode="preview" aria-pressed="false">Preview</button>
+                <button type="button" data-mode="live" aria-pressed="false">Published</button>
+                <button type="button" data-mode="compare" aria-pressed="false">Compare</button>
+              </div>
+              <div class="builder-publish-actions">
+                <button type="button" class="button" id="demo-release">Try release comparison</button>
+                <button type="button" class="publish-button" id="publish">Publish <span
+                    aria-hidden="true">↗</span></button>
+              </div>
+            </div>
+            <div class="builder-workspace" data-selected-layer="headline">
+              <div class="builder-layers" id="builder-layers">
+                <p class="eyebrow">Layers</p>
+                <div role="group" aria-label="Storefront layers">
+                  <button type="button" data-editor-layer="header" aria-pressed="false"><span
+                      aria-hidden="true">☰</span> Header</button>
+                  <button type="button" data-editor-layer="hero" aria-pressed="false"><span aria-hidden="true">▣</span>
+                    Hero</button>
+                  <button type="button" data-editor-layer="eyebrow" aria-pressed="false"><span
+                      aria-hidden="true">·</span> Eyebrow</button>
+                  <button type="button" data-editor-layer="headline" aria-pressed="true"><span
+                      aria-hidden="true">T</span> Headline</button>
+                  <button type="button" data-editor-layer="description" aria-pressed="false"><span
+                      aria-hidden="true">≡</span> Description</button>
+                  <button type="button" data-editor-layer="image" aria-pressed="false"><span aria-hidden="true">▧</span>
+                    Image</button>
+                  <button type="button" data-editor-layer="action" aria-pressed="false"><span
+                      aria-hidden="true">↗</span> Button</button>
+                </div>
+              </div>
+              <div class="builder-canvas" id="builder-canvas">
+                <div class="shop studio-shop" data-palette="rose" data-spacing="balanced" data-scale="standard"
+                  data-crop="fill" data-button-style="solid" data-product-name="Alder Dome Table Lamp" data-storefront>
+                  <div class="shop-top"><strong data-shop-text="brand">ALDER / LIGHT</strong><span>LIGHTING
+                      STUDIO</span></div>
+                  <div class="studio-hero" data-shop-layout="right">
+                    <div class="shop-body">
+                      <p class="shop-kicker" data-shop-text="eyebrow">STUDIO COLLECTION</p>
+                      <h4 data-shop-title data-shop-text="title">Light, softly drawn.</h4>
+                      <p class="studio-copy" data-shop-text="description">Sculptural lighting for the everyday.</p>
+                      <p class="shop-availability" data-shop-availability hidden></p>
+                      <button type="button" data-quote-button data-shop-text="cta" disabled>Request a quote</button>
+                      <p class="quote-status" data-quote-status role="status" hidden></p>
+                    </div>
+                    <img class="studio-image" src="assets/studio-lamp.webp"
+                      alt="Oxblood dome lamp on a concrete plinth in afternoon light" width="1250" height="833"
+                      loading="lazy">
+                  </div>
+                </div>
+              </div>
+              <div id="builder-fields" class="builder-fields">
+                <p class="eyebrow">Properties</p>
+                <div data-layer-fields="header" hidden>
+                  <label for="product-brand">Brand title</label>
+                  <input id="product-brand" name="brand" value="ALDER / LIGHT" maxlength="24">
+                </div>
+                <div data-layer-fields="hero" hidden>
+                  <label for="product-palette">Color palette</label>
+                  <select id="product-palette" name="palette">
+                    <option value="rose">Dusty rose</option>
+                    <option value="linen">Warm linen</option>
+                    <option value="night">Midnight</option>
+                  </select>
+                  <label for="product-spacing">Content spacing</label>
+                  <select id="product-spacing" name="spacing">
+                    <option value="compact">Compact</option>
+                    <option value="balanced" selected>Balanced</option>
+                    <option value="airy">Airy</option>
+                  </select>
+                </div>
+                <div data-layer-fields="eyebrow" hidden>
+                  <label for="product-eyebrow">Collection label</label>
+                  <input id="product-eyebrow" name="eyebrow" value="STUDIO COLLECTION" maxlength="32">
+                </div>
+                <div data-layer-fields="headline">
+                  <label for="product-title">Hero headline</label>
+                  <input id="product-title" name="title" value="Light, softly drawn." maxlength="40">
+                  <label for="product-size">Headline scale</label>
+                  <select id="product-size" name="scale">
+                    <option value="small">Small</option>
+                    <option value="standard" selected>Standard</option>
+                    <option value="large">Large</option>
+                  </select>
+                </div>
+                <div data-layer-fields="description" hidden>
+                  <label for="product-description">Supporting copy</label>
+                  <textarea id="product-description" name="description" rows="3"
+                    maxlength="110">Sculptural lighting for the everyday.</textarea>
+                </div>
+                <div data-layer-fields="image" hidden>
+                  <label for="product-layout">Image position</label>
+                  <select id="product-layout" name="layout">
+                    <option value="right">Right</option>
+                    <option value="left">Left</option>
+                  </select>
+                  <label for="product-crop">Photo framing</label>
+                  <select id="product-crop" name="crop">
+                    <option value="fill">Fill</option>
+                    <option value="center">Center crop</option>
+                    <option value="full">Full image</option>
+                  </select>
+                </div>
+                <div data-layer-fields="action" hidden>
+                  <label for="product-cta">Button label</label>
+                  <input id="product-cta" name="cta" value="Request a quote" maxlength="24">
+                  <label for="product-button-style">Button style</label>
+                  <select id="product-button-style" name="buttonStyle">
+                    <option value="solid">Solid</option>
+                    <option value="outline">Outline</option>
+                  </select>
+                </div>
+                <button type="button" class="reset-button" id="reset-draft">Reset draft</button>
+              </div>
+            </div>
+            <section id="release-comparison" class="release-comparison" aria-labelledby="comparison-title" hidden>
+              <div class="comparison-heading">
+                <div>
+                  <h4 id="comparison-title">Draft and published release</h4>
+                  <p>Publishing freezes the page copy and layout. The storefront supplies catalogue availability and
+                    handles the quote action.</p>
+                </div>
+                <button class="button" type="button" id="catalogue-refresh">Change sample availability</button>
+              </div>
+              <label class="comparison-input" for="comparison-headline">Edit the draft headline<input
+                  id="comparison-headline" maxlength="40"></label>
+              <div class="comparison-grid">
+                <section aria-labelledby="comparison-draft">
+                  <h5 id="comparison-draft">Current draft</h5>
+                  <div data-comparison-shop="draft"></div>
+                </section>
+                <section aria-labelledby="comparison-release">
+                  <h5 id="comparison-release">Sample release</h5>
+                  <div data-comparison-shop="release"></div>
+                </section>
+              </div>
+            </section>
+            <div class="builder-footer"><span id="builder-status" role="status">Select a layer to edit its
+                properties.</span><a id="published-link" href="storefront.html" target="_blank" rel="noopener"
+                hidden>Open published page ↗</a></div>
+            <span class="tutorial-pointer" id="tutorial-pointer" aria-hidden="true" hidden></span>
+          </div>
+        </article>
+        <section class="deep-dives" data-category="product" aria-labelledby="deep-dives-title">
+          <h3 id="deep-dives-title">Architecture deep dives</h3>
+          <div class="deep-dive-grid">
+            <button type="button" data-case="agenoria"><strong>Agenoria <span
+                  aria-hidden="true">↗</span></strong><span>Queue delivery, worker leases, and guarded
+                writes.</span></button>
+            <button type="button" data-case="builder"><strong>Visual Site Builder <span
+                  aria-hidden="true">↗</span></strong><span>Draft rendering, release snapshots, and live catalogue
+                data.</span></button>
+            <button type="button" data-case="content-crm"><strong>CMS, CRM &amp; SEO <span
+                  aria-hidden="true">↗</span></strong><span>Structured content, canonical URLs, redirects, and lead
+                data.</span></button>
+          </div>
+        </section>
+        <div class="client-heading" id="client-work" data-category="platform">
+          <p class="eyebrow"><span class="section-marker"></span> Client implementations</p>
+          <h3>Work across client platforms</h3>
+        </div>
+        <article class="project-card credit-card-project" data-category="platform">
+          <div class="card-art credit-art" aria-hidden="true">
+            <img src="assets/credit-discovery.webp" alt="" width="1200" height="675" loading="lazy">
+            <div class="client-art-note">
+              <span>CARD CATALOGUE</span>
+              <strong>Card collections</strong>
+              <div class="client-art-details"><span>Rewards · Travel</span><span>Compare options</span></div>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="eyebrow">Financial services · Astro &amp; React</p>
+            <h3>Credit-card discovery</h3>
+            <p>Built homepage discovery and product showcases that help visitors browse card options on desktop and
+              mobile.</p>
+            <ul class="client-points">
+              <li>Astro and React frontend</li>
+              <li>Card catalogue and product discovery</li>
+            </ul>
+            <button type="button" class="card-link" data-case="credit-cards"
+              aria-label="Explore credit-card discovery case study">↗</button>
+          </div>
+        </article>
+        <article class="project-card industrial-project" data-category="platform">
+          <div class="card-art industrial-art" aria-hidden="true">
+            <img src="assets/catalogue-hydraulics.webp" alt="" width="1250" height="640" loading="lazy">
+            <div class="client-art-note">
+              <span>PARTS CATALOGUE</span>
+              <strong>Hydraulic pump</strong>
+              <div class="client-art-details"><span>HP-042 · Sample part</span><span>✓ Fitment match</span></div>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="eyebrow">Industrial commerce · Next.js</p>
+            <h3>Catalogue-powered storefront</h3>
+            <p>Connected published builder pages to live catalogue, fitment, search, cart, and quotation workflows.</p>
+            <ul class="client-points">
+              <li>Dynamic product and equipment pages</li>
+              <li>Shareable fitment grid</li>
+            </ul>
+            <button type="button" class="card-link" data-case="industrial"
+              aria-label="Explore industrial storefront case study">↗</button>
+          </div>
+        </article>
+        <article class="project-card healthcare" data-category="product platform">
+          <div class="card-art health-art" aria-hidden="true">
+            <img src="assets/hospital-operations.webp" alt="" width="1200" height="400" loading="lazy">
+            <div class="client-art-note">
+              <span>HOSPITAL ADMIN</span>
+              <strong>Billing transactions</strong>
+              <div class="client-art-details"><span>Northstar Hospital</span><span>Hospital scope active</span></div>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="eyebrow">Healthcare operations</p>
+            <h3>Hospital-scoped operations</h3>
+            <p>Hospital context from admin UI to API and query, with server-side pagination and indexed billing lists.
+            </p>
+            <ul class="client-points">
+              <li>Hospital-scoped billing and transactions</li>
+              <li>Indexed, paginated admin lists</li>
+            </ul>
+            <button type="button" class="card-link" data-case="hospital"
+              aria-label="Explore Hospital-scoped operations case study">↗</button>
+          </div>
+        </article>
+        <article class="project-card" data-category="product platform">
+          <div class="card-art payments-art" aria-hidden="true">
+            <img src="assets/payment-gateway.webp" alt="" width="1200" height="675" loading="lazy">
+            <div class="client-art-note">
+              <span>GATEWAY RESPONSE</span>
+              <strong>₹500.00</strong>
+              <div class="client-art-details"><span>Sample checkout</span><span>✓ Approved</span></div>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="eyebrow">Payments &amp; operations</p>
+            <h3>Checkout &amp; payment integration</h3>
+            <p>Integrated payment gateways with checkout, the payment API, customer history, and staff operations.</p>
+            <ul class="client-points">
+              <li>One-time checkout and recurring contributions</li>
+              <li>Gateway outcomes and staff visibility</li>
+            </ul>
+            <button type="button" class="card-link" data-case="payments"
+              aria-label="Explore checkout and payment integration case study">↗</button>
+          </div>
+        </article>
+        <article class="project-card regional-project" data-category="platform">
+          <div class="card-art regional-art" aria-hidden="true">
+            <img src="assets/localized-publishing.webp" alt="" width="1200" height="675" loading="lazy">
+            <div class="client-art-note">
+              <span>CITY PAGE</span>
+              <strong>/locations/city</strong>
+              <div class="client-art-details"><span>Published release</span><span>Remix fallback</span></div>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="eyebrow">Regional commerce · Remix</p>
+            <h3>Localized publishing</h3>
+            <p>Added city-level CMS loading and public routing that prefers published pages and falls back to the
+              established Remix route.</p>
+            <ul class="client-points">
+              <li>Structured content by location</li>
+              <li>Fallback for missing or unavailable releases</li>
+            </ul>
+            <button type="button" class="card-link" data-case="regional"
+              aria-label="Explore localized publishing case study">↗</button>
+          </div>
+        </article>
+        <article class="project-card retail-project" data-category="platform">
+          <div class="card-art retail-art" aria-hidden="true">
+            <img src="assets/editorial-storefront.webp" alt="" width="1200" height="600" loading="lazy">
+            <div class="client-art-note">
+              <span>HEADLESS CMS</span>
+              <strong>Shop &amp; accessories</strong>
+              <div class="client-art-details"><span>Collection hero</span><span>SEO metadata</span></div>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="eyebrow">Consumer retail · React Router</p>
+            <h3>Editorial storefront &amp; SEO</h3>
+            <p>Connected shop and accessory heroes to CMS content, mapped SEO metadata, and preserved fallback content.
+            </p>
+            <ul class="client-points">
+              <li>Structured collection-page content</li>
+              <li>Product listing SEO and content fallback</li>
+            </ul>
+            <button type="button" class="card-link" data-case="retail"
+              aria-label="Explore retail CMS and SEO case study">↗</button>
+          </div>
+        </article>
+        <article class="project-note" data-category="platform">
+          <div class="note-icon" aria-hidden="true">∿</div>
+          <div>
+            <p class="eyebrow">Monitoring prototype</p>
+            <h3>Vigil</h3>
+            <p>Scheduled site checks and Lighthouse reporting.</p>
+          </div>
+          <button type="button" class="card-link" data-case="vigil"
+            aria-label="Explore Vigil engineering note">↗</button>
+        </article>
+        <section class="personal-work" id="personal-work" data-category="personal" aria-labelledby="personal-title">
+          <h3 id="personal-title">Personal projects.</h3>
+          <div class="personal-grid">
+            <article class="personal-card">
+              <p class="eyebrow">Applied AI</p>
+              <h4>Renal Monitoring System</h4>
+              <p>A distributed CKD monitoring prototype with a Gemini assistant, a palm-image model, and automated
+                report generation.</p>
+              <ul class="personal-tags" aria-label="Techniques used">
+                <li>Gemini</li>
+                <li>Retrieval-augmented generation</li>
+                <li>CNN</li>
+              </ul>
+              <button type="button" class="text-link" data-case="renal-monitoring"
+                aria-label="Brief for Renal Monitoring System">Brief <span aria-hidden="true">↗</span></button>
+            </article>
+            <article class="personal-card">
+              <p class="eyebrow">Machine learning · Networking</p>
+              <h4>LiFi/Wi-Fi Network Handover System</h4>
+              <p>Combined signal-quality prediction with a reinforcement learning policy to decide when devices should
+                switch networks.</p>
+              <ul class="personal-tags" aria-label="Techniques used">
+                <li>Supervised learning</li>
+                <li>PPO</li>
+                <li>Hybrid networks</li>
+              </ul>
+              <button type="button" class="text-link" data-case="network-handover"
+                aria-label="Brief for LiFi/Wi-Fi Network Handover System">Brief <span
+                  aria-hidden="true">↗</span></button>
+            </article>
+            <article class="personal-card">
+              <p class="eyebrow">Transactions · Event operations</p>
+              <h4>Web Ticketing System</h4>
+              <p>Built QR check-in and an atomic reservation flow that handled 3,000+ requests for 500 tickets in a
+                17-second project test.</p>
+              <ul class="personal-tags" aria-label="Techniques used">
+                <li>QR verification</li>
+                <li>Database transactions</li>
+                <li>Load testing</li>
+              </ul>
+              <button type="button" class="text-link" data-case="web-ticketing"
+                aria-label="Brief for Web Ticketing System">Brief <span aria-hidden="true">↗</span></button>
+            </article>
+          </div>
+        </section>
+      </div>
+    </section>
+    <section class="experience wrap" id="experience" aria-labelledby="experience-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span class="section-marker"></span> Career timeline</p>
+          <h2 id="experience-title">Experience<span class="period">.</span></h2>
+        </div>
+        <a class="text-link" href="assets/Yashik_Garg_Resume.pdf" target="_blank" rel="noopener">View résumé <span
+            aria-hidden="true">↗</span></a>
+      </div>
+      <div class="experience-layout">
+        <nav class="experience-index" aria-label="Jump to an experience">
+          <ol class="timeline-index-list scroll-rail">
+            <li><a href="#growthjockey-engineer" aria-current="location"><span class="index-date">Jul 2026 –
+                  Present</span><strong>GrowthJockey</strong><span>Software Development Engineer</span></a></li>
+            <li><a href="#growthjockey-intern"><span class="index-date">Jan – Jul
+                  2026</span><strong>GrowthJockey</strong><span>Software Associate Intern</span></a></li>
+            <li><a href="#iiit-delhi"><span class="index-date">Summer 2025</span><strong>IIIT
+                  Delhi</strong><span>Project Intern</span></a></li>
+            <li><a href="#procurpal"><span class="index-date">Mar – Jun
+                  2025</span><strong>Procurpal</strong><span>Software Engineer Intern</span></a></li>
+            <li><a href="#thapar"><span class="index-date">Aug 2022 – Jul 2026</span><strong>Thapar
+                  Institute</strong><span>B.Tech. in Computer Science</span></a></li>
+          </ol>
+        </nav>
+        <ol class="timeline-list scroll-rail" aria-label="Career milestones">
+          <li id="growthjockey-engineer">
+            <article class="experience-card" aria-labelledby="engineer-title">
+              <div class="experience-card-head">
+                <div>
+                  <h3 id="engineer-title">Software Development Engineer</h3>
+                  <p class="timeline-organization">GrowthJockey · Gurugram, India</p>
+                </div>
+                <p class="timeline-date">Jul 2026 – Present</p>
+              </div>
+              <p class="experience-summary">I build execution infrastructure and publishing tools for a multi-workspace
+                platform.</p>
+              <dl class="experience-facts">
+                <div>
+                  <dt>18</dt>
+                  <dd>Workspaces running the ETL service</dd>
+                </div>
+                <div>
+                  <dt>11,873</dt>
+                  <dd>Prior executions I reviewed</dd>
+                </div>
+                <div>
+                  <dt>47.5 min</dt>
+                  <dd>Average runtime in that sample</dd>
+                </div>
+              </dl>
+              <ul class="experience-points">
+                <li>Built the sandboxed Deno service for JavaScript and TypeScript ETL jobs. RabbitMQ handles durable
+                  delivery, Valkey caps concurrency, and PostgreSQL guards against stale worker results.</li>
+                <li>Added live job logs, Jenkins CI/CD checks, and lifecycle tests covering success, failure, timeouts,
+                  and memory limits.</li>
+                <li>Built reusable widgets and publishing workflows for the Visual Site Builder, and exposed workspace
+                  tools to assistants through a dedicated MCP service.</li>
+              </ul>
+              <div class="timeline-links">
+                <button type="button" class="text-link" data-case="agenoria">Agenoria <span
+                    aria-hidden="true">↗</span></button>
+                <button type="button" class="text-link" data-case="builder">Visual Site Builder <span
+                    aria-hidden="true">↗</span></button>
+                <button type="button" class="text-link" data-case="vertumnus">Vertumnus <span
+                    aria-hidden="true">↗</span></button>
+              </div>
+            </article>
+          </li>
+          <li id="growthjockey-intern">
+            <article class="experience-card" aria-labelledby="associate-title">
+              <div class="experience-card-head">
+                <div>
+                  <h3 id="associate-title">Software Associate Intern</h3>
+                  <p class="timeline-organization">GrowthJockey · Gurugram, India</p>
+                </div>
+                <p class="timeline-date">Jan – Jul 2026</p>
+              </div>
+              <p class="experience-summary">I built CMS APIs that let editors create, edit, and publish pages without a
+                code change.</p>
+              <ul class="experience-points">
+                <li>Implemented four Spring Boot REST workflows for page creation, editing, publishing, and public
+                  lookup by slug.</li>
+                <li>Stored structured content in PostgreSQL JSONB with JdbcTemplate. Drafts could be incomplete,
+                  publication validated required fields, and duplicate slugs returned HTTP 409.</li>
+                <li>Contributed to Docker-based execution isolation and to role-based access, one-time password
+                  authentication, and S3 uploads for a healthcare platform.</li>
+              </ul>
+              <div class="timeline-links"><button type="button" class="text-link" data-case="content-crm">CMS &amp; CRM
+                  services <span aria-hidden="true">↗</span></button></div>
+            </article>
+          </li>
+          <li id="iiit-delhi">
+            <article class="experience-card" aria-labelledby="iiit-title">
+              <div class="experience-card-head">
+                <div>
+                  <h3 id="iiit-title">Project Intern</h3>
+                  <p class="timeline-organization">IIIT Delhi · Wirocomm Research Group &amp; Centre of Excellence on
+                    LiFi</p>
+                </div>
+                <p class="timeline-date">Summer 2025</p>
+              </div>
+              <p class="experience-summary">I studied when devices should switch between LiFi and WiFi as they move
+                through a hybrid network.</p>
+              <ul class="experience-points">
+                <li>Compared supervised and reinforcement learning approaches against radio and optical link
+                  measurements, looking at throughput and the cost of frequent handovers.</li>
+                <li>Co-authored <em>Learning-Enabled Throughput-Handover Trade-Offs in Hybrid LiFi/WiFi Networks</em>,
+                  which received Best Paper in the Women in Engineering category at IEEE ANTS 2025.</li>
+              </ul>
+              <div class="timeline-links"><a class="text-link" href="https://coelifi.iiitd.ac.in/people.html"
+                  target="_blank" rel="noopener">Lab roster ↗</a><a class="text-link"
+                  href="https://doi.org/10.1109/ANTS66931.2025.11429769" target="_blank" rel="noopener">Research paper
+                  ↗</a></div>
+            </article>
+          </li>
+          <li id="procurpal">
+            <article class="experience-card" aria-labelledby="procurpal-title">
+              <div class="experience-card-head">
+                <div>
+                  <h3 id="procurpal-title">Software Engineer Intern</h3>
+                  <p class="timeline-organization">Procurpal · Bengaluru, India</p>
+                </div>
+                <p class="timeline-date">Mar – Jun 2025</p>
+              </div>
+              <p class="experience-summary">I worked on AI-assisted procurement workflows, from intake to vendor
+                discovery.</p>
+              <dl class="experience-facts">
+                <div>
+                  <dt>70%+</dt>
+                  <dd>Reduction in manual form completion</dd>
+                </div>
+                <div>
+                  <dt>920,000+</dt>
+                  <dd>Vendor records structured and categorized</dd>
+                </div>
+              </dl>
+              <ul class="experience-points">
+                <li>Built an LLM-powered assistant that answered user questions, retrieved information from databases,
+                  and carried out requested actions.</li>
+                <li>Added AI-powered autofill to intake forms and organized vendor records to make them easier to
+                  search.</li>
+              </ul>
+            </article>
+          </li>
+          <li id="thapar">
+            <article class="experience-card" aria-labelledby="thapar-title">
+              <div class="experience-card-head">
+                <div>
+                  <h3 id="thapar-title">B.Tech. in Computer Science and Engineering</h3>
+                  <p class="timeline-organization">Thapar Institute of Engineering and Technology · Patiala, India</p>
+                </div>
+                <p class="timeline-date">Aug 2022 – Jul 2026</p>
+              </div>
+              <p class="experience-summary">Studied databases, operating systems, computer networks, and software
+                engineering. Graduated with a CGPA of 8.43/10.</p>
+              <ul class="experience-points">
+                <li>Built a QR-based ticketing system with real-time check-in. In a test with 500 available tickets,
+                  atomic transactions handled more than 3,000 requests in 17 seconds without overbooking.</li>
+                <li>Led an 80-member Frosh admissions team that supported more than 3,000 students.</li>
+              </ul>
+            </article>
+          </li>
+        </ol>
+      </div>
+    </section>
+    <section class="about wrap" id="about" aria-labelledby="about-title">
+      <div class="about-intro">
+        <p class="eyebrow"><span class="section-marker"></span> About me</p>
+        <h2 id="about-title">From the UI<br>to the database<span class="period">.</span></h2>
+        <p>I’m a software development engineer at GrowthJockey in Gurugram, India. I like tracing a user action through
+          the whole system, from what someone sees on screen to the API, data model, and background jobs that make it
+          work.</p>
+        <a class="text-link" href="assets/Yashik_Garg_Resume.pdf" target="_blank" rel="noopener">View my résumé <span
+            aria-hidden="true">↗</span></a>
+      </div>
+      <div class="profile-highlights">
+        <article>
+          <p class="eyebrow">Research · IEEE ANTS 2025</p>
+          <h3>Learning-Enabled Throughput-Handover Trade-Offs in Hybrid LiFi/WiFi Networks</h3>
+          <p>I co-authored a study on using machine learning to evaluate when devices should switch between LiFi and
+            WiFi. The paper received Best Paper in the Women in Engineering category.</p>
+          <a class="text-link" href="https://doi.org/10.1109/ANTS66931.2025.11429769" target="_blank"
+            rel="noopener">Paper ↗</a>
+          <span aria-hidden="true"> · </span>
+          <a class="text-link"
+            href="https://www.linkedin.com/posts/ieee-ants-04636522a_congratulations-to-the-best-paper-awardees-activity-7407697118221488129-k7ba"
+            target="_blank" rel="noopener">Award announcement ↗</a>
+        </article>
+        <article class="credentials" aria-labelledby="credentials-title">
+          <h3 class="eyebrow" id="credentials-title">Certifications</h3>
+          <ul>
+            <li><strong>Introduction to Modern AI</strong><span>Cisco Networking Academy</span></li>
+            <li><strong>Apply AI: Analyze Customer Reviews</strong><span>Cisco Networking Academy</span></li>
+            <li><strong>Hands-On AI: Build Your Own GPTs</strong><span>LinkedIn Learning · January 2026</span></li>
+          </ul>
+          <a class="text-link" href="https://in.linkedin.com/in/yashik18#licenses_and_certifications" target="_blank"
+            rel="noopener">LinkedIn profile ↗</a>
+        </article>
+      </div>
+      <section class="off-record" id="off-the-record" aria-labelledby="off-record-title">
+        <div class="off-record-heading">
+          <h3 id="off-record-title">Off the Record<span class="period">.</span></h3>
+          <p>What I listen to when I lift, and what I log after the last set.</p>
+        </div>
+        <div class="off-record-grid">
+          <article class="activity-card activity-music" aria-labelledby="activity-music-title">
+            <div class="vinyl-stage" id="vinyl-stage">
+              <div class="vinyl-platter" aria-hidden="true">
+                <div class="vinyl-record"></div>
+                <div class="vinyl-label"><strong id="vinyl-label-title"></strong><span class="vinyl-spindle"></span>
+                </div>
+              </div>
+              <div class="vinyl-sleeve"><img id="vinyl-artwork" alt="" width="200" height="200" hidden></div>
+              <button type="button" class="vinyl-play" id="vinyl-play" aria-label="Play featured track" hidden><span
+                  aria-hidden="true">▶</span></button>
+            </div>
+            <div class="soundtrack-detail">
+              <div class="soundtrack-heading">
+                <h4 id="activity-music-title">Current favourite soundtrack</h4>
+                <img class="spotify-mark" src="assets/spotify-logo-white.svg" width="76" alt="Spotify">
+              </div>
+              <div class="soundtrack-track">
+                <p id="vinyl-title">Featured track</p>
+                <p id="vinyl-artist" hidden></p>
+              </div>
+              <div class="soundtrack-actions">
+                <p class="vinyl-status" id="vinyl-status" role="status"></p>
+                <a class="vinyl-source" id="vinyl-source" target="_blank" rel="noopener" hidden>Open in Spotify <span
+                    aria-hidden="true">↗</span></a>
+              </div>
+              <div class="sr-only" id="spotify-activity" data-featured-track="3pjUyVbFmM96tYhSaKJwTt"
+                data-featured-title="Change" data-featured-artist="J. Cole" aria-hidden="true" inert></div>
+            </div>
+          </article>
+          <article class="activity-card activity-training" aria-labelledby="activity-training-title">
+            <header class="training-heading">
+              <div class="training-period">
+                <h4 id="activity-training-title">Training log</h4>
+                <h5 id="hevy-month"></h5>
+                <div class="hevy-month-controls" id="hevy-month-controls" hidden>
+                  <button type="button" id="hevy-prev-month" aria-label="Previous month">←</button>
+                  <button type="button" id="hevy-next-month" aria-label="Next month">→</button>
+                </div>
+              </div>
+              <span class="training-provider"><span class="training-dumbbell" aria-hidden="true"></span> Hevy</span>
+            </header>
+            <div class="training-stats">
+              <div class="training-stat"><strong id="hevy-sessions">—</strong><span>sessions</span></div>
+              <div class="training-stat"><strong id="hevy-streak">—</strong><span>best day streak</span></div>
+              <div class="training-stat" title="Logged weight × reps, excluding warm-ups"><strong
+                  id="hevy-volume">—</strong><span>kg logged</span></div>
+              <button type="button" class="training-latest" id="hevy-latest" aria-controls="hevy-activity"
+                aria-expanded="false" hidden><span><strong></strong><small></small></span><span
+                  aria-hidden="true">›</span></button>
+            </div>
+            <section class="hevy-calendar" id="hevy-calendar" aria-labelledby="hevy-month" hidden>
+              <div class="hevy-days" id="hevy-days"></div>
+              <div class="hevy-calendar-caption">
+                <time id="hevy-first-day"></time>
+                <p class="hevy-month-status" id="hevy-month-status" role="status"></p><time id="hevy-last-day"></time>
+              </div>
+              <p class="hevy-snapshot-date" id="hevy-snapshot-date" hidden>Last synced <time></time></p>
+            </section>
+            <div class="activity-content" id="hevy-activity" hidden></div>
+          </article>
+        </div>
+      </section>
+    </section>
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="wrap contact-inner">
+        <div>
+          <p class="eyebrow"><span class="signal"></span> Get in touch</p>
+          <h2 id="contact-title">Let’s talk<span>.</span></h2><a class="email-link"
+            href="mailto:yashik.2105.ya@gmail.com">yashik.2105.ya@gmail.com <span aria-hidden="true">↗</span></a><a
+            class="phone-link" href="tel:+916280724023">+91 62807 24023 <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="contact-links">
+          <a href="https://in.linkedin.com/in/yashik18" target="_blank" rel="noopener">LinkedIn <span
+              aria-hidden="true">↗</span></a>
+          <a href="https://github.com/Yashik1810" target="_blank" rel="noopener">GitHub <span
+              aria-hidden="true">↗</span></a>
+          <a href="assets/Yashik_Garg_Resume.pdf" download>Download résumé <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap"><span>© <time id="year" datetime="2026">2026</time> Yashik Garg</span><a href="#top">Back to top
+        ↑</a></div>
+  </footer>
+  <dialog id="case-dialog" aria-labelledby="case-title">
+    <div class="dialog-top"><span class="eyebrow">Project notes</span><button type="button" id="close-case"
+        aria-label="Close case study">×</button></div>
+    <div id="case-content"></div>
+  </dialog>
+  <div class="tour-spotlight" id="tour-spotlight" aria-hidden="true" hidden></div>
+  <aside class="visitor-dock" aria-label="Portfolio guide and chat" id="visitor-dock" hidden>
+    <dialog class="guide-panel" id="tour-panel" aria-labelledby="tour-title" aria-describedby="tour-description" hidden>
+      <div class="guide-speech">
+        <div class="visitor-panel-head">
+          <div>
+            <p class="eyebrow" id="tour-progress" hidden></p>
+            <h2 id="tour-title" tabindex="-1" autofocus>Want to meet Yashik?</h2>
+          </div>
+          <button class="visitor-close" type="button" id="tour-close" aria-label="Dismiss guide">×</button>
+        </div>
+        <p class="tour-description" id="tour-description">I can show you his work and point out a few things to try.</p>
+        <div class="visitor-actions" id="tour-invite-actions">
+          <button class="button primary" type="button" id="tour-start">Take the tour</button>
+          <button class="button" type="button" id="tour-later">Skip tour</button>
+        </div>
+        <button class="button tour-action" type="button" id="tour-action" hidden></button>
+        <div class="visitor-actions" id="tour-navigation" hidden>
+          <button class="button" type="button" id="tour-back">Back</button>
+          <button class="button primary" type="button" id="tour-next">Next</button>
+          <button class="button" type="button" id="tour-exit">Exit</button>
+        </div>
+        <div class="visitor-actions" id="tour-followup" hidden>
+          <button class="button primary" type="button" id="tour-ask">Ask a question</button>
+          <button class="button" type="button" id="tour-restart">Take it again</button>
+        </div>
+      </div>
+      <span class="guide-bot" aria-hidden="true"><span class="guide-bot-face"></span></span>
+    </dialog>
+    <section class="visitor-panel" id="chat-panel" aria-labelledby="chat-title" hidden>
+      <div class="visitor-panel-head">
+        <h2 id="chat-title" tabindex="-1">Ask about Yashik</h2>
+        <button class="visitor-close" type="button" id="chat-close" aria-label="Close chat">×</button>
+      </div>
+      <p class="chat-intro">Ask about Yashik’s work, skills, or experience.</p>
+      <div class="chat-log" id="chat-log" role="log" aria-label="Conversation"></div>
+      <div class="chat-suggestions" id="chat-suggestions" aria-label="Suggested questions">
+        <button type="button" class="button" data-chat-topic="skills">What about Yashik's skills?</button>
+        <button type="button" class="button">How do Agenoria handle stale resource?</button>
+        <button type="button" class="button">What did he work on during his internship?</button>
+      </div>
+      <form class="chat-form" id="chat-form">
+        <label class="sr-only" for="chat-question">Your question about Yashik</label>
+        <input id="chat-question" type="text" maxlength="600" placeholder="Ask a question…" autocomplete="off" required>
+        <button class="button primary" type="submit">Send</button>
+      </form>
+      <p class="chat-status" id="chat-status" role="status"></p>
+    </section>
+    <button class="guide-launch" type="button" id="guide-launch" aria-label="Open portfolio guide" aria-expanded="false"
+      aria-controls="tour-panel chat-panel"><span class="guide-bot" aria-hidden="true"><span
+          class="guide-bot-face"></span></span></button>
+  </aside>
+</body>
+
+</html>
