@@ -1,0 +1,12 @@
+# Local credentials and environment overrides
+.env
+.env.*
+!.env.example
+
+# Netlify CLI and local tooling
+.netlify/
+dist/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store

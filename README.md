@@ -1,0 +1,102 @@
+# Yashik Garg’s portfolio
+
+Open [index.html](index.html) directly in a browser for a static preview. The site uses plain HTML, CSS, and JavaScript. The Netlify build copies the public pages and assets into `dist/` for serving.
+
+## Local development
+
+With Node.js and npm installed, run these commands from the project directory.
+
+```sh
+cp -n .env.example .env
+node scripts/build-site.mjs
+npx netlify-cli dev --offline
+```
+
+Open the local URL printed by Netlify Dev (normally `http://localhost:8888`). Netlify Dev loads the project’s `.env` for the local functions and serves the public files from `dist/`. Add your `NVIDIA_API_KEY` to `.env` to test custom chatbot answers. Leave `HEVY_API_KEY` blank to use the saved workout log. Rerun the build command to refresh `dist/` after changing the site files. [Netlify Dev documentation](https://cli.netlify.com/commands/dev/)
+
+Work has filters for Product, Platform, and Personal projects. The optional tour follows the existing sections, and the Agenoria lab can replay or step through a simulated worker retry. The Visual Site Builder starts with a short cursor walkthrough and offers the full tutorial on demand. Publishing creates a snapshot in the fragment of a storefront URL. Compare shows the draft and published copy side by side with catalogue availability supplied separately. The simulations use fictional records. The included résumé is the supplied PDF.
+
+## Portfolio chat
+
+The assistant uses [NVIDIA Nemotron 3.5 Lightning](https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b) and the public résumé and portfolio facts in [portfolio-facts.mjs](netlify/lib/portfolio-facts.mjs). Update that file when project or résumé details used by the AI change. The three starter answers read the core stack and internship entries directly from `index.html`.
+
+The chatbot backend is a [Netlify Function](https://docs.netlify.com/build/functions/get-started/). Connect this directory as the Netlify project root and add `NVIDIA_API_KEY` to the site’s runtime environment, with Functions access if scoped variables are available. The NVIDIA catalog offers a free API endpoint for prototyping. Live answers require an active key with sufficient quota. The static site and locally answered suggestions also work without a key.
+
+## Off the Record
+
+The public About section pairs a Spotify selection with the latest three completed Hevy sessions and a calendar for the current and previous month. Use the local development setup above to preview the API feeds. Opening `index.html` directly also shows the track saved in the page.
+
+1. To change the featured track, run `python3 scripts/connect_spotify.py --update-portfolio` and enter the same Spotify app Client ID. The app in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) needs `http://127.0.0.1:8765/callback` as a redirect URI. The script uses [Spotify OAuth with PKCE](https://developer.spotify.com/personal/documentation/web-api/concepts/authorization-code-pkce-flow) to show your recent tracks on a local setup page and saves your selection in `index.html`. Reload the local page or redeploy to see it. If you set `SPOTIFY_FEATURED_URL` in Netlify, update or clear that override. It can also hold an `open.spotify.com` playlist or album link. The public card uses [Spotify’s Embed](https://developer.spotify.com/personal/documentation/embeds).
+2. The static site displays the [saved Hevy workout summary](assets/hevy-workouts.js) with its last sync date. Refresh that file with a new export from the connected Hevy account before deploying if you want a newer snapshot. For live updates, generate an API key in [Hevy Developer Settings](https://hevy.com/settings?developer) with a Hevy Pro account and set `HEVY_API_KEY` in Netlify’s runtime environment with Functions access. A complete live feed takes precedence over the saved summary. The calendar shows daily workout counts, the longest streak in each month, and monthly volume. Volume is weight multiplied by reps, with warm-ups excluded. The recent list shows up to three completed sessions with titles, dates, approximate durations, exercise names, and set counts. Workout dates use India time.
+
+The Spotify helper requests read-only access to recent plays and saves the selected track ID, title, and artist with `--update-portfolio`. The sleeve loads the cover for the selected item from [Spotify’s oEmbed API](https://developer.spotify.com/personal/documentation/embeds/reference/oembed). The vinyl button controls playback through the [Spotify iFrame API](https://developer.spotify.com/personal/documentation/embeds/references/iframe-api). Playback starts on click, and Spotify may serve a preview. The wordmark comes from [Spotify’s branding kit](https://developer.spotify.com/personal/documentation/design). Revoke helper access through [Spotify Apps](https://www.spotify.com/account/apps/) at any time. To remove public activity from the portfolio, delete the relevant environment variable or featured track ID and redeploy.
+
+### Refresh Hevy through the connected account
+
+Use this prompt in a scheduled task attached to the local portfolio project. It uses the connected Hevy app and writes to the existing snapshot. [Desktop scheduled tasks](https://learn.chatgpt.com/docs/automations?surface=app)
+
+> Refresh Off the Record using my connected Hevy account. Read completed workouts newest first until you have the current and previous calendar months in Asia/Kolkata and the three most recent completed workouts. Use the workout filtering and summary rules in `netlify/functions/off-the-record.mjs` and the existing format in `assets/hevy-workouts.js`. Publish only the daily workout counts, monthly volume, and three recent summaries with titles, dates, rounded durations, exercise titles, and set counts. Update only `assets/hevy-workouts.js` after verifying the date range is complete. If Hevy is unavailable or the export is incomplete, keep the current snapshot and report the problem.
+
+## Sources
+
+- Project scope and contribution details come from the supplied work briefs and résumé. The résumé lists both Cisco Networking Academy certificates.
+- The [IIIT Delhi lab roster](https://coelifi.iiitd.ac.in/people.html) and [Summer 2025 internship announcement](https://in.linkedin.com/in/mohit-aggarwal-783173221) support the project internship.
+- The AI credential comes from [Yashik’s public LinkedIn profile](https://in.linkedin.com/in/yashik18).
+- The research entry links to the [paper](https://doi.org/10.1109/ANTS66931.2025.11429769) and the [IEEE ANTS award announcement](https://www.linkedin.com/posts/ieee-ants-04636522a_congratulations-to-the-best-paper-awardees-activity-7407697118221488129-k7ba).
+
+## Artwork
+
+The circuit board uses technology marks from [Devicon](https://github.com/devicons/devicon) and [Simple Icons](https://simpleicons.org/) and concept icons from [Lucide](https://lucide.dev/). License files are included in [assets/stack-icons](assets/stack-icons).
+
+The hero artwork was generated with the built-in ImageGen tool and encoded as WebP.
+
+- [Interface](assets/hero-interface.webp) · A beautifully machined graphite control surface with three floating translucent glass UI panes, one pane shaped like a simple visual editor with a lime selection frame and abstract geometric layout, fine micro-etched edges. The composition should read as a real object photographed on a desk in a black studio. A single chartreuse refracted highlight.
+- [Platform](assets/hero-platform.webp) · A beautifully machined graphite computing module with three distinct black glass service blocks connected by slim inset chartreuse routes. A central upright translucent green glass routing block distributes the routes along the motherboard. The composition should read as a real object photographed on a desk in a black studio.
+- [Infrastructure](assets/hero-infrastructure.webp) · A compact sculptural cluster of three beautifully machined graphite server sleds arranged as a low horizontal object, individually milled vent patterns, a few pale green status lights and a visible luminous chartreuse conduit carrying light between the sleds. The composition should read as a real object photographed on a desk in a black studio.
+
+Shared hero prompt
+
+> Stylized-concept artwork for a full-stack software engineer portfolio. landscape 3:2 composition, orthographic three-quarter view slightly above the object, carefully centered with dark negative space and safe margins around all four edges, deep charcoal-black seamless studio backdrop (#0b0e0b) with very subtle olive reflected light, premium tactile matte graphite, understated chartreuse #dcf565 accent, realistic glass and machined metal materials, soft edge lighting, crisp silhouette and distinctly readable large shapes at small sizes. Fill about 75 percent of the width with the object. No letters, labels, logos, frame, people, extra decoration or watermark. Output only the artwork.
+
+[Previous hero artwork](assets/stack.webp)
+
+> Use case: stylized-concept. Asset: square editorial hero artwork for a full-stack engineer’s cream-and-electric-lime portfolio. A single architectural sculpture suspended against pure near-black studio space: 5 thin dark graphite square circuit-board-like slabs, visibly separated, all in the same dramatic 3/4 isometric orientation, arranged as an exploded stack from upper right to lower left. A brilliant acid lime square glass/ceramic module inset on the upper surface of the second slab shines through traces and reflects very softly onto its neighbors. The top layer is an empty dark wireframe aperture. Physically realistic premium industrial materials, tactile etched black surfaces, fine gold-free circuitry, cinematic ray-traced rim lighting. Black background with very faint grain, artwork large and centered with comfortable breathing room, no distracting extras. Crisp sophisticated monochrome black and electric chartreuse #ddf568 accent, high contrast, luxury editorial product photography, not neon cyberpunk. No text, no lettering, no logos, no markup, no border.
+
+[Earlier industrial storefront artwork](assets/work-light.webp)
+
+> Use case: product-mockup. Landscape product photograph for a fictional industrial hardware catalog used inside a web developer portfolio demo. One small premium amber and black compact square LED work light with a sturdy black articulated metal stand and ribbed sides, 3/4 front view, switched off, centered with wide breathing room on an uninterrupted warm pale gray seamless studio background. Natural clean shadows, crisp real materials, catalog-ready photography, a compact piece of useful workshop equipment. Neutral warm gray overall with understated amber accent on housing. No words, no markings, no labels, no logo, no watermark, no cables.
+
+[Studio lamp photograph for the builder demo](assets/studio-lamp.webp)
+
+> Use case: product-mockup. A wide landscape editorial photograph for the hero of an original fictional lighting design studio storefront. At right of center, a single sculptural dome table lamp made of rich deep oxblood lacquered metal, with small gently illuminated opal glass diffuser beneath the dome, on a plinth of blue-grey concrete. Wide airy warm lilac-grey studio backdrop, strong late afternoon directional light, well-defined diagonal shadows, pared-back premium design magazine art direction. Show the full lamp and generous negative space on the left and around the silhouette. The lamp should feel architecturally designed, tangible, and simple. Use subtle photographic grain and precise textures. Horizontal 3:2 composition. No people, lettering, logos, watermark, graphic overlays, or typography.
+
+[Industrial catalogue artwork](assets/catalogue-hydraulics.webp)
+
+> Use case: product-mockup. Photoreal industrial commerce editorial banner for a software portfolio case study about equipment fitment, catalogue search and quoting. A compact precision-machined hydraulic gear pump, with brushed steel flanges, dark anodized core, crisp bolted details and a fluted drive shaft, sits next to two separate heavy-duty fittings on a dark graphite workbench. Place the pump right of center, leave the left third darker and relatively clear for a small HTML fitment panel. Industrial cyan rim light, soft cool grey overhead light, restrained black and steel palette. Low camera, three-quarter perspective, macro editorial product photography, believable workshop materials. Wide landscape composition, clean edges, no people. No text, logos, serial numbers, graphic labels, overlays, or watermark.
+
+
+[credit discovery cover](assets/credit-discovery.webp)
+
+> Use case: product-mockup. Wide landscape editorial product photograph for an anonymous credit-card discovery case study. Two completely fictional blank payment cards, matte midnight blue and brushed periwinkle metal, one with a single small unmarked gold contact chip, suspended and slightly staggered over a dark navy concrete pedestal. Dramatic low three-quarter angle, restrained cobalt rim light, tactile finishes, sharp edges, premium financial product photography. Position the cards toward the right half, with the left third earthy deep indigo shadow and clear for a later HTML overlay. Quiet studio scene. Show the full cards with generous space around them so they remain recognizable inside a short landscape crop. No writing, numbers, symbols other than the physical contact chip, logos, watermarks, or payment network marks.
+
+[hospital operations cover](assets/hospital-operations.webp)
+
+> Use case: photorealistic-natural. Wide landscape editorial photograph for an anonymous hospital operations software case study. A modern hospital administration desk in soft sea-green light, with a tablet at an elegant tilted angle, generic inactive display with a slight blue-green reflection, a simple closed slate clipboard with blank paper beneath it, and an unbranded pen, distant hospital corridor with frosted privacy glass softly out of focus. No people. Arrange the desk objects primarily in the right half, left third in a clean dark teal shadow for a later HTML overlay. Calm realistic architectural photography, tactile materials, subtle window light, rich charcoal and pine-green tones. Keep the main objects recognizable in a very short landscape crop. No text, logos, dashboard content, patients, or personal information.
+
+[payment gateway cover](assets/payment-gateway.webp)
+
+> Use case: product-mockup. Wide landscape premium editorial product photograph for an anonymous checkout and gateway integration case study. A compact unbranded contactless payment terminal with a dark glass screen sits next to a graphite phone held by a small stand, both at slightly offset angles, on a sculpted dusty-plum surface. The blank black screens catch a soft magenta reflection. Restrained purple gradient in the background, crisp detail and dark, natural shadows. Place the devices mostly in the right half with enough breathing room, keeping left third as dark plum negative space for a later HTML overlay. Realistic modern hardware, no people. No text, digits, logos, UI screens, or watermarks.
+
+[localized publishing cover](assets/localized-publishing.webp)
+
+> Use case: photorealistic-natural. Wide landscape editorial architectural photograph for an anonymous regional publishing and city-level routing case study. A contemporary Indian neighborhood storefront facade with ochre and sea-green panels, a deep archway, muted terracotta plaster and a clean street step, sun falling diagonally across the facade. Sophisticated color and tactile architectural materials. Put the most interesting door, arch and color elements toward the right. Leave the left third a quiet shaded plaster wall as negative space for an HTML route overlay. Compose for a short wide crop with the main arch readable. Empty street, no people, signs, lettering, brand marks, vehicles, or watermark.
+
+[editorial storefront cover](assets/editorial-storefront.webp)
+
+> Use case: photorealistic-natural. Wide landscape interiors editorial photograph for an anonymous bedding retailer's CMS and SEO case study. A minimal low walnut bed dressed in deep cinnamon and oatmeal linen, neatly folded textured throw and pillows, afternoon natural sunlight striping the bed and warm plaster wall. Premium boutique homeware art direction, real linen weave, soft rich shadow, quiet inviting atmosphere. Important textile and furniture detail centered on the right half and visible in a short wide crop. The left third remains a darker warm brown shaded wall with minimal detail for an HTML overlay. No people, visible logos, typography, labels, or watermarks.
+
+## Payment marks
+
+- [PayPal Monogram](https://newsroom.paypal-corp.com/media-resources) from the PayPal Newsroom, resized for the badges.
+- [PayU wordmark](https://payu.in/assets/header/logo-light.svg) from the PayU India site.
+- [Razorpay mark](https://razorpay.com/) from the site's favicon.
