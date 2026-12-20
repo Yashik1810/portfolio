@@ -345,7 +345,6 @@
     renderSpotify(activity?.spotify);
     void loadSpotifyArtwork();
     preparePlayer();
-    if (activity?.hevy?.calendar || (!savedHevy && activity?.hevy)) renderHevy(activity.hevy);
   }
 
   renderHevy(savedHevy);
