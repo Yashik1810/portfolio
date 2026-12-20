@@ -12,7 +12,6 @@ import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
-from stat import S_IMODE
 from urllib.error import URLError
 from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request, urlopen
@@ -179,29 +178,29 @@ def recent_tracks(access_token):
     return tracks
 
 
-def update_portfolio(track_id, title, artist):
-    page = Path(__file__).resolve().parents[1] / "index.html"
-    marker = r'id="spotify-activity"(?:\s+data-featured-(?:track|title|artist|art)="[^"]*")*'
-    replacement = (f'id="spotify-activity" data-featured-track="{track_id}"'
-                   f'\n                data-featured-title="{escape(title)}" data-featured-artist="{escape(artist)}"')
-    updated, matches = re.subn(marker, lambda _match: replacement, page.read_text(encoding="utf-8"))
-    if matches != 1:
-        raise ValueError("Could not find a single Spotify card in index.html.")
-    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=page.parent, delete=False) as output:
-        temporary_page = Path(output.name)
+def update_portfolio(track_id, artist):
+    settings = Path(__file__).resolve().parents[1] / ".env"
+    previous = settings.read_text(encoding="utf-8") if settings.exists() else ""
+    previous = re.sub(r"(?m)^[ \t]*(?:export[ \t]+)?SPOTIFY_FEATURED_(?:URL|ARTIST)[ \t]*=[^\n]*\n?", "", previous)
+    artist = " ".join(artist.split())
+    delimiter = next((quote for quote in ("'", '"', "`") if quote not in artist), None)
+    entries = [previous.rstrip(), f"SPOTIFY_FEATURED_URL=https://open.spotify.com/track/{track_id}"]
+    if artist and delimiter:
+        entries.append(f"SPOTIFY_FEATURED_ARTIST={delimiter}{artist}{delimiter}")
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=settings.parent, delete=False) as output:
+        staged = Path(output.name)
         try:
-            output.write(updated)
+            output.write("\n".join(filter(None, entries)) + "\n")
             output.close()
-            temporary_page.chmod(S_IMODE(page.stat().st_mode))
-            temporary_page.replace(page)
+            staged.replace(settings)
         finally:
-            temporary_page.unlink(missing_ok=True)
+            staged.unlink(missing_ok=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("client_id", nargs="?")
-    parser.add_argument("--update-portfolio", action="store_true", help="Save the featured track in the portfolio after you select it.")
+    parser.add_argument("--update-portfolio", action="store_true", help="Save the featured track in the local .env file.")
     options = parser.parse_args()
     client_id = (options.client_id or input("Spotify app Client ID: ")).strip()
     if not re.fullmatch(r"[a-fA-F0-9]{32}", client_id):
@@ -210,8 +209,8 @@ def main():
     if selected:
         print(f"SPOTIFY_FEATURED_URL=https://open.spotify.com/track/{selected[0]}")
         if options.update_portfolio:
-            update_portfolio(*selected)
-            print("Featured track and record label saved in index.html.")
+            update_portfolio(selected[0], selected[2])
+            print("Featured track saved in .env. Restart Netlify Dev to preview it.")
 
 
 if __name__ == "__main__":

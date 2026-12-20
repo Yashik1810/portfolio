@@ -25,13 +25,6 @@
   const streakMetric = section.querySelector("#hevy-streak");
   const volumeMetric = section.querySelector("#hevy-volume");
   const latestWorkout = section.querySelector("#hevy-latest");
-  const trackId = spotify.dataset.featuredTrack;
-  const featuredTrack = /^[a-zA-Z0-9]{22}$/.test(trackId || "") ? {
-    url: "https://open.spotify.com/track/" + trackId,
-    embedUrl: "https://open.spotify.com/embed/track/" + trackId,
-    title: spotify.dataset.featuredTitle,
-    artist: spotify.dataset.featuredArtist
-  } : null;
   let spotifySelection;
   let artworkLookup;
   let calendar;
@@ -164,15 +157,14 @@
   function renderSpotify(item) {
     if (!item?.url) return;
     if (playback !== "idle" && spotifySelection?.url !== item.url) return;
-    const localMetadata = featuredTrack?.url === item.url ? featuredTrack : null;
-    const embedUrl = item.embedUrl || localMetadata?.embedUrl;
+    const embedUrl = item.embedUrl;
     if (spotifySelection?.embedUrl !== embedUrl) {
       clearPlayer();
       setPlayback("idle");
     }
     const currentCover = spotifySelection?.url === item.url ? spotifySelection.artwork : "";
     const cover = artworkUrl(item.artwork) || currentCover;
-    spotifySelection = { ...item, embedUrl, artwork: cover, title: item.title || localMetadata?.title, artist: item.artist || localMetadata?.artist };
+    spotifySelection = { ...item, artwork: cover };
     const title = spotifySelection.title || "Spotify selection";
     const artist = spotifySelection.artist || "";
     vinylTitle.textContent = title;
@@ -332,15 +324,20 @@
   }
 
   async function loadActivity() {
-    preparePlayer();
-    void loadSpotifyArtwork();
-    if (location.protocol === "file:") return;
+    if (location.protocol === "file:") {
+      playbackStatus.textContent = "Open the site through Netlify Dev for Spotify playback.";
+      return;
+    }
     let activity;
     try {
       const response = await fetch("/api/off-the-record", { signal: AbortSignal.timeout(10000) });
       if (response.ok) activity = await response.json();
     } catch {
-      // The featured track can still load if the portfolio API is unavailable.
+      // The workout log is available even if the activity endpoint fails.
+    }
+    if (!activity?.spotify?.url) {
+      playbackStatus.textContent = activity?.spotify === null ? "No Spotify track is selected." : "Spotify is temporarily unavailable.";
+      return;
     }
     renderSpotify(activity?.spotify);
     void loadSpotifyArtwork();
@@ -348,7 +345,6 @@
   }
 
   renderHevy(savedHevy);
-  renderSpotify(featuredTrack);
   if (!("IntersectionObserver" in window)) {
     void loadActivity();
     return;

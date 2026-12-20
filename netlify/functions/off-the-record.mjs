@@ -15,6 +15,7 @@ function spotifyShareUrl(value) {
 async function loadSpotify() {
   const share = spotifyShareUrl(process.env.SPOTIFY_FEATURED_URL);
   if (!share) return null;
+  const artist = process.env.SPOTIFY_FEATURED_ARTIST?.trim() || undefined;
   const endpoint = new URL("/oembed", spotifyOrigin);
   endpoint.searchParams.set("url", share.href);
   const response = await fetch(endpoint, { signal: AbortSignal.timeout(5500) });
@@ -25,6 +26,7 @@ async function loadSpotify() {
     url: share.href,
     embedUrl: spotifyOrigin + "/embed" + share.pathname,
     title: typeof embed.title === "string" ? embed.title : undefined,
+    artist: artist || (typeof embed.author_name === "string" ? embed.author_name : undefined),
     artwork: typeof embed.thumbnail_url === "string" ? embed.thumbnail_url : undefined
   };
 }
