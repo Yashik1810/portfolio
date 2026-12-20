@@ -43,12 +43,75 @@
     return [points[0], ...corners, points.at(-1)];
   }
 
+  function routeChip(chip, rect, origin, spine, bounds, lane) {
+    const x = rect.left + rect.width / 2;
+    const y = rect.bottom;
+    const points = bevel([...origin, [spine, y + 5], [x, y + 5], [x, y]])
+      .map(([px, py]) => [px - bounds.left, py - bounds.top]);
+    traces.moveTo(...points[0]);
+    let length = 0;
+    const segments = [];
+    for (let i = 1; i < points.length; i++) {
+      const from = points[i - 1];
+      const to = points[i];
+      const distance = Math.hypot(to[0] - from[0], to[1] - from[1]);
+      if (!distance) continue;
+      segments.push({ from, to, distance, start: length });
+      length += distance;
+      traces.lineTo(...to);
+    }
+    const route = { chip, segments, length, labelX: x - bounds.left, labelY: rect.top - bounds.top };
+    routes.set(chip, route);
+    lane.routes.push(route);
+  }
+
+  function routeSide(rows, side, bounds, hub) {
+    const direction = side === 0 ? -1 : 1;
+    const centerX = hub.left + hub.width / 2;
+    const centerY = hub.top + hub.height / 2;
+    const edgeX = direction < 0 ? hub.left : hub.right;
+    let split = Math.ceil(rows.length / 2);
+    if (!compact.matches) {
+      let closest = Infinity;
+      for (let i = 1; i < rows.length; i++) {
+        const middle = (rows[i - 1][0].rect.bottom + rows[i][0].rect.bottom) / 2;
+        if (Math.abs(middle - centerY) >= closest) continue;
+        closest = Math.abs(middle - centerY);
+        split = i;
+      }
+    }
+    const upperY = rows[split - 1][0].rect.bottom + 5;
+    const lowerY = rows[split][0].rect.bottom + 5;
+    const seam = (upperY + lowerY) / 2;
+    const branches = [rows.slice(0, split), rows.slice(split)];
+    const rects = rows.flat().map(({ rect }) => rect);
+    const bankEdge = direction < 0
+      ? Math.max(...rects.map(({ right }) => right))
+      : Math.min(...rects.map(({ left }) => left));
+
+    // Keep each icon row on one branch so the two live paths never cross at a row.
+    branches.forEach((branch, index) => {
+      const port = index === 0 ? -1 : 1;
+      const spine = compact.matches
+        ? centerX + direction * (index === 0 ? 7 : 2.5)
+        : (edgeX + bankEdge) / 2;
+      const portX = centerX + direction * (index === 0 ? 20 : 8);
+      const bendY = hub.bottom + (index === 0 ? 17 : 8);
+      const origin = compact.matches
+        ? [[portX, hub.bottom], [portX, bendY], [spine, bendY]]
+        : [[edgeX, centerY + port * 14], [spine, seam + port * Math.min(10, (lowerY - upperY) / 4)]];
+      const lane = lanes[side * 2 + index];
+      for (const row of branch) for (const { chip, rect } of row) routeChip(chip, rect, origin, spine, bounds, lane);
+    });
+  }
+
   function measure() {
     const bounds = canvas.getBoundingClientRect();
     const hub = processor.getBoundingClientRect();
     const scale = Math.min(devicePixelRatio, 2);
     width = bounds.width;
     height = bounds.height;
+    if (!width || !height) return;
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     context.setTransform(scale, 0, 0, scale, 0, 0);
@@ -59,46 +122,19 @@
     lanes = Array.from({ length: 4 }, () => ({ routes: [], remaining: [], last: null }));
     pulses = [];
     nextBurstAt = 0;
-    const routedBySide = [0, 0];
     traces = new Path2D();
+    const rowsBySide = [new Map(), new Map()];
     for (const chip of chips) {
-      const group = chip.closest(".stack-bank").getBoundingClientRect();
       const rect = chip.getBoundingClientRect();
-      const center = compact.matches ? bounds.left + width / 2 : hub.left + hub.width / 2;
-      const left = group.right < center;
-      const side = left ? 0 : 1;
-      const branch = routedBySide[side]++ % 2;
-      const direction = left ? 1 : -1;
-      const hubX = left ? hub.left : hub.right;
-      const groupX = left ? group.right : group.left;
-      const bus = compact.matches
-        ? groupX + direction * (branch ? 7 : 2.5)
-        : (hubX + groupX) / 2 + direction * (branch ? 4 : -4);
-      const x = rect.left + rect.width / 2;
-      const y = rect.bottom;
-      const start = hub.top + hub.height / 2 + (branch ? 14 : -14);
-      const portX = hub.left + hub.width / 2 - direction * (branch ? 20 : 8);
-      const bendY = hub.bottom + (branch ? 13 : 8);
-      const origin = compact.matches
-        ? [[portX, hub.bottom], [portX, bendY], [bus, bendY]]
-        : [[hubX, start], [bus, start]];
-      const points = bevel([...origin, [bus, y + 5], [x, y + 5], [x, y]]).map(([px, py]) => [px - bounds.left, py - bounds.top]);
-      traces.moveTo(...points[0]);
-      let length = 0;
-      const segments = [];
-      for (let i = 1; i < points.length; i++) {
-        const from = points[i - 1];
-        const to = points[i];
-        const distance = Math.hypot(to[0] - from[0], to[1] - from[1]);
-        if (!distance) continue;
-        segments.push({ from, to, distance, start: length });
-        length += distance;
-        traces.lineTo(...to);
-      }
-      const route = { chip, segments, length };
-      routes.set(chip, { ...route, labelX: x - bounds.left, labelY: rect.top - bounds.top });
-      lanes[side * 2 + branch].routes.push(route);
+      const side = rect.right < bounds.left + width / 2 ? 0 : 1;
+      const rows = rowsBySide[side];
+      if (!rows.has(rect.bottom)) rows.set(rect.bottom, []);
+      rows.get(rect.bottom).push({ chip, rect });
     }
+    rowsBySide.forEach((rows, side) => {
+      const ordered = [...rows.keys()].sort((a, b) => a - b).map((y) => rows.get(y));
+      routeSide(ordered, side, bounds, hub);
+    });
     labeledChip = null;
     scheduleDraw();
   }
@@ -147,8 +183,9 @@
     const end = route.length * progress;
     if (progress === 1) nextLit.add(route.chip);
     context.globalAlpha = 1 - Math.max(0, elapsed - travel) / pulseLinger;
-    strokeRoute(route, Math.max(0, end - trail), end, "#a9d961", 2, 8);
-    strokeRoute(route, Math.max(0, end - 11), end, "#e1ff9e", 2.5, 10);
+    const glow = compact.matches ? 4 : 8;
+    strokeRoute(route, Math.max(0, end - trail), end, "#a9d961", 2, glow);
+    strokeRoute(route, Math.max(0, end - 11), end, "#e1ff9e", 2.5, glow + 2);
     context.globalAlpha = 1;
   }
 
