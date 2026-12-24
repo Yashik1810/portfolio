@@ -22,6 +22,8 @@ The assistant uses [NVIDIA Nemotron 3.5 Lightning](https://build.nvidia.com/nvid
 
 The chatbot backend is a [Netlify Function](https://docs.netlify.com/build/functions/get-started/). Sign in on the [NVIDIA model’s Build page](https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/build), then select **Generate API Key** under **Prototype**. Save the key as `NVIDIA_API_KEY` in your local `.env`, or in Netlify’s runtime environment with Functions access for a deployed site. Live answers require an active key with sufficient quota. The static site and locally answered suggestions also work without a key.
 
+The model selects passages from the public notes. The server validates those IDs and assembles the reply from the original text with portfolio links. Netlify function logs record response times and outcomes without question or answer text. Run the offline suite with `node --test tests/portfolio-chat.test.mjs`. The [eval report](docs/portfolio-chat-evals.md) includes the live NVIDIA command and results. The [chatbot implementation plan](docs/portfolio-chat-plan.md) records the options for a larger knowledge base or new actions.
+
 ## Off the Record
 
 The public About section pairs a Spotify selection with the latest three completed Hevy sessions and a calendar for the current and previous month. Use Netlify Dev to preview the Spotify player on your computer.

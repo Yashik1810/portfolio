@@ -671,8 +671,8 @@ const cases = {
     type: "Workspace platform · MCP integration",
     intro: "Vertumnus exposes workspace capabilities to external assistants over the Model Context Protocol. Supported tools cover analytics, Headless CMS, blogs, and the media library.",
     body: `
-      <h3 class="case-heading">Service boundaries</h3>
-      <p class="case-text">An MCP client invokes a tool in Vertumnus. Fides checks access and carries the workspace context to the backend that owns the operation. Pluto handles workspace content, and Erato handles analytics queries.</p>
+      <h3 class="case-heading">Tools and workspace permissions</h3>
+      <p class="case-text">I exposed workspace tools through MCP so an external assistant can invoke supported operations. Fides checks access and forwards the workspace context. Pluto handles content operations, while Erato serves analytics queries and validates filters.</p>
       <div class="case-demo">
         <p class="eyebrow">Sample tool trace</p>
         <label for="mcp-tool">Assistant tool</label>
@@ -696,13 +696,38 @@ const cases = {
       <p class="case-footer"><a class="text-link" href="#agenoria" data-close-case-link data-trace-link>Try the execution trace →</a></p>
     `
   },
+  procurpal: {
+    name: "Procurement assistant",
+    type: "Experience · Procurpal internship",
+    intro: "I built an LLM assistant that answered procurement questions, retrieved database information, and carried out requested actions.",
+    body: `
+      <h3 class="case-heading">Database retrieval and actions</h3>
+      <p class="case-text">The assistant could retrieve stored information to answer a question or carry out a requested action within the procurement workflow.</p>
+      <h3 class="case-heading">Intake and vendor discovery</h3>
+      <p class="case-text">AI-assisted autofill reduced manual form completion by more than 70%. I also structured and categorized more than 920,000 vendor records to improve search.</p>
+    `
+  },
+  "support-playbook": {
+    name: "Support Playbook Assistant",
+    type: "Personal project · ETL incident triage",
+    intro: "I built a FastAPI and LangGraph service that uses synthetic job evidence to recommend a next step for ETL incidents.",
+    body: `
+      <h3 class="case-heading">Runbook retrieval and tool evidence</h3>
+      <p class="case-text">Read-only MCP tools fetch job status and attempt history. SQLite stores sparse TF-IDF vectors for Markdown runbook sections, which are ranked by cosine similarity. The response cites a retrieved passage that supports its recommendation.</p>
+      <h3 class="case-heading">Review, audit, and guardrails</h3>
+      <p class="case-text">Typed tool results and deterministic rules route missing or conflicting evidence to manual review. Proposed restarts and configuration changes require approval before the service records a simulated action. Audit events capture stage latency, cited sections, and review decisions.</p>
+      <h3 class="case-heading">Synthetic benchmark</h3>
+      <p class="case-text">The 30-case suite placed the expected runbook in the top three and cited the expected section in all 20 answerable cases. It routed all 10 fallback cases correctly and produced zero fabricated citation IDs.</p>
+      <p class="case-footer"><a class="text-link" href="https://github.com/Yashik1810/support-playbook-assistant" target="_blank" rel="noopener">Source and evals <span aria-hidden="true">↗</span></a></p>
+    `
+  },
   "renal-monitoring": {
     name: "Renal Monitoring System",
     type: "Personal project · Applied AI",
     intro: "A distributed prototype for chronic kidney disease monitoring that combines a question-answering assistant, image analysis, and automated reports.",
     body: `
-      <h3 class="case-heading">Knowledge retrieval</h3>
-      <p class="case-text">I built a Gemini chatbot with retrieval-augmented generation. It retrieves relevant reference material before generating answers to CKD questions.</p>
+      <h3 class="case-heading">Retrieval-augmented generation</h3>
+      <p class="case-text">I built the Gemini chatbot to retrieve relevant CKD reference material and pass it as context before Gemini generates an answer.</p>
       <h3 class="case-heading">Image modeling and reporting</h3>
       <p class="case-text">I implemented a CNN-based palm-image model for anemia detection and designed the reporting workflow. The prototype evaluation reported 98.24% classification accuracy.</p>
       <ol class="flow"><li><span>Question and image inputs</span></li><li><span>Retrieval and model outputs</span></li><li><span>Report generation</span></li></ol>
