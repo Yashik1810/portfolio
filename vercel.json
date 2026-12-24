@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "node scripts/build-site.mjs",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/portfolio-chat.mjs": { "maxDuration": 20 },
+    "api/off-the-record.mjs": { "maxDuration": 10 }
+  }
+}

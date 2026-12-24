@@ -16,6 +16,12 @@ Open the local URL printed by Netlify Dev (normally `http://localhost:8888`). Ne
 
 Work has filters for Product, Platform, and Personal projects. The optional tour follows the existing sections, and the Agenoria lab can replay or step through a simulated worker retry. The Visual Site Builder starts with a short cursor walkthrough and offers the full tutorial on demand. Publishing creates a snapshot in the fragment of a storefront URL. Compare shows the draft and published copy side by side with catalogue availability supplied separately. The simulations use fictional records. The included résumé is the supplied PDF.
 
+## Vercel deployment
+
+The Vercel project uses the repository root and the Other framework preset. The build publishes `dist/`, and the two Web API adapters in `api/` serve chat and Off the Record. Add `NVIDIA_API_KEY` as a sensitive Production variable. Set `SPOTIFY_FEATURED_URL` and, optionally, `SPOTIFY_FEATURED_ARTIST` as Production variables for the featured track or collection. The local `.env` stays outside the deployment.
+
+Configure a Vercel Firewall rate limit on `POST /api/portfolio-chat` with a per-IP limit of 10 requests per 60 seconds. Before updating the external DNS records, verify the site and both API routes on the Vercel deployment URL. Keep the existing Netlify project available until the custom domain and its `www` redirect are verified on Vercel. [Vercel Functions](https://vercel.com/docs/functions/runtimes/node-js) · [Vercel rate limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting)
+
 ## Portfolio chat
 
 The assistant uses [NVIDIA Nemotron 3.5 Lightning](https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b) and the public résumé and portfolio facts in [portfolio-facts.mjs](netlify/lib/portfolio-facts.mjs). Update that file when project or résumé details used by the AI change. The three starter answers read the core stack and internship entries directly from `index.html`.

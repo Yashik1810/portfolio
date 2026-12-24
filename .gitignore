@@ -3,8 +3,9 @@
 .env.*
 !.env.example
 
-# Netlify CLI and local tooling
+# Hosting CLIs and local tooling
 .netlify/
+.vercel/
 dist/
 node_modules/
 __pycache__/
