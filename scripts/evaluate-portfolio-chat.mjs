@@ -1,4 +1,4 @@
-import handler from "../netlify/functions/portfolio-chat.mjs";
+import handler from "../server/portfolio-chat.mjs";
 import { chatCases, chatRequest, reviewOutcome } from "../tests/portfolio-chat-cases.mjs";
 
 if (!process.env.NVIDIA_API_KEY?.trim()) {

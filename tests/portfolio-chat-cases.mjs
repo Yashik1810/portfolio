@@ -1,4 +1,4 @@
-import { portfolioFacts } from "../netlify/lib/portfolio-facts.mjs";
+import { portfolioFacts } from "../server/portfolio-facts.mjs";
 
 export const chatCases = [
   {

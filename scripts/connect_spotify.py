@@ -210,7 +210,7 @@ def main():
         print(f"SPOTIFY_FEATURED_URL=https://open.spotify.com/track/{selected[0]}")
         if options.update_portfolio:
             update_portfolio(selected[0], selected[2])
-            print("Featured track saved in .env. Restart Netlify Dev to preview it.")
+            print("Featured track saved in .env. Restart Vercel Dev to preview it.")
 
 
 if __name__ == "__main__":

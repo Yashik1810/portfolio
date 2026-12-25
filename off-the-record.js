@@ -325,7 +325,7 @@
 
   async function loadActivity() {
     if (location.protocol === "file:") {
-      playbackStatus.textContent = "Open the site through Netlify Dev for Spotify playback.";
+      playbackStatus.textContent = "Open the site through the development server for Spotify playback.";
       return;
     }
     let activity;

@@ -1,5 +1,5 @@
-import { portfolioFacts } from "../lib/portfolio-facts.mjs";
-import { publicPassages } from "../lib/portfolio-chat-evidence.mjs";
+import { portfolioFacts } from "./portfolio-facts.mjs";
+import { publicPassages } from "./portfolio-chat-evidence.mjs";
 
 const endpoint = "https://integrate.api.nvidia.com/v1/chat/completions";
 const model = "nvidia/nemotron-3.5-lightning-30b-a3b";
@@ -50,11 +50,6 @@ function sourceLink(id) {
   const { label, href } = portfolioFacts[id];
   return { label, href };
 }
-
-export const config = {
-  path: "/api/portfolio-chat",
-  rateLimit: { windowLimit: 10, windowSize: 60, aggregateBy: ["ip"] }
-};
 
 export default async function handler(request) {
   const startedAt = performance.now();

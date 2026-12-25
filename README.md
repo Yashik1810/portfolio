@@ -1,6 +1,6 @@
 # Yashik Garg’s portfolio
 
-Open [index.html](index.html) directly in a browser for a static preview. The site uses plain HTML, CSS, and JavaScript. The Netlify build copies the public pages and assets into `dist/` for serving.
+Open [index.html](index.html) directly in a browser for a static preview. The site uses plain HTML, CSS, and JavaScript. The Vercel build copies the public pages and assets into `dist/` for serving.
 
 ## Local development
 
@@ -8,11 +8,10 @@ With Node.js and npm installed, run these commands from the project directory.
 
 ```sh
 cp -n .env.example .env
-node scripts/build-site.mjs
-npx netlify-cli dev --offline
+npx vercel dev
 ```
 
-Open the local URL printed by Netlify Dev (normally `http://localhost:8888`). Netlify Dev loads the project’s `.env` for the local functions and serves the public files from `dist/`. Restart Netlify Dev after editing `.env`, and rerun the build command after changing the site files. [Netlify Dev documentation](https://cli.netlify.com/commands/dev/)
+Sign in and select the portfolio project when prompted. Open the URL printed by the CLI, normally `http://localhost:3000`. Use `node scripts/build-site.mjs` for a standalone static build. [Vercel CLI development](https://vercel.com/docs/cli/dev)
 
 Work has filters for Product, Platform, and Personal projects. The optional tour follows the existing sections, and the Agenoria lab can replay or step through a simulated worker retry. The Visual Site Builder starts with a short cursor walkthrough and offers the full tutorial on demand. Publishing creates a snapshot in the fragment of a storefront URL. Compare shows the draft and published copy side by side with catalogue availability supplied separately. The simulations use fictional records. The included résumé is the supplied PDF.
 
@@ -20,21 +19,21 @@ Work has filters for Product, Platform, and Personal projects. The optional tour
 
 The Vercel project uses the repository root and the Other framework preset. The build publishes `dist/`, and the two Web API adapters in `api/` serve chat and Off the Record. Add `NVIDIA_API_KEY` as a sensitive Production variable. Set `SPOTIFY_FEATURED_URL` and, optionally, `SPOTIFY_FEATURED_ARTIST` as Production variables for the featured track or collection. The local `.env` stays outside the deployment.
 
-Configure a Vercel Firewall rate limit on `POST /api/portfolio-chat` with a per-IP limit of 10 requests per 60 seconds. Before updating the external DNS records, verify the site and both API routes on the Vercel deployment URL. Keep the existing Netlify project available until the custom domain and its `www` redirect are verified on Vercel. [Vercel Functions](https://vercel.com/docs/functions/runtimes/node-js) · [Vercel rate limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting)
+Configure a Vercel Firewall rate limit on `POST /api/portfolio-chat` with a per-IP limit of 10 requests per 60 seconds. Production serves [yashik.is-a.dev](https://yashik.is-a.dev/), with `www` redirecting to the primary hostname. Verify the site and both API routes on the Vercel deployment URL before using a new build in production. [Vercel Functions](https://vercel.com/docs/functions/runtimes/node-js) · [Vercel rate limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting)
 
 ## Portfolio chat
 
-The assistant uses [NVIDIA Nemotron 3.5 Lightning](https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b) and the public résumé and portfolio facts in [portfolio-facts.mjs](netlify/lib/portfolio-facts.mjs). Update that file when project or résumé details used by the AI change. The three starter answers read the core stack and internship entries directly from `index.html`.
+The assistant uses [NVIDIA Nemotron 3.5 Lightning](https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b) and the public résumé and portfolio facts in [portfolio-facts.mjs](server/portfolio-facts.mjs). Update that file when project or résumé details used by the AI change. The three starter answers read the core stack and internship entries directly from `index.html`.
 
-The chatbot backend is a [Netlify Function](https://docs.netlify.com/build/functions/get-started/). Sign in on the [NVIDIA model’s Build page](https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/build), then select **Generate API Key** under **Prototype**. Save the key as `NVIDIA_API_KEY` in your local `.env`, or in Netlify’s runtime environment with Functions access for a deployed site. Live answers require an active key with sufficient quota. The static site and locally answered suggestions also work without a key.
+The chatbot backend is a [Vercel Function](https://vercel.com/docs/functions/runtimes/node-js). Sign in on the [NVIDIA model’s Build page](https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/build), then select **Generate API Key** under **Prototype**. Save the key as `NVIDIA_API_KEY` in your local `.env`, or in Vercel’s Production environment as a sensitive variable. Live answers require an active key with sufficient quota. The static site and locally answered suggestions also work without a key.
 
-The model selects passages from the public notes. The server validates those IDs and assembles the reply from the original text with portfolio links. Netlify function logs record response times and outcomes without question or answer text. Run the offline suite with `node --test tests/portfolio-chat.test.mjs`. The [eval report](docs/portfolio-chat-evals.md) includes the live NVIDIA command and results. The [chatbot implementation plan](docs/portfolio-chat-plan.md) records the options for a larger knowledge base or new actions.
+The model selects passages from the public notes. The server validates those IDs and assembles the reply from the original text with portfolio links. Vercel runtime logs record response times and outcomes without question or answer text. Run the offline suite with `node --test tests/portfolio-chat.test.mjs`. The [eval report](docs/portfolio-chat-evals.md) includes the live NVIDIA command and results. The [chatbot implementation plan](docs/portfolio-chat-plan.md) records the options for a larger knowledge base or new actions.
 
 ## Off the Record
 
-The public About section pairs a Spotify selection with the latest three completed Hevy sessions and a calendar for the current and previous month. Use Netlify Dev to preview the Spotify player on your computer.
+The public About section pairs a Spotify selection with the latest three completed Hevy sessions and a calendar for the current and previous month. Use Vercel Dev to preview the Spotify player on your computer.
 
-1. Set `SPOTIFY_FEATURED_URL` in your ignored `.env` for local testing, or in Netlify’s production Functions environment for the live site. Use a public Spotify track, playlist, or album link. Update or clear the optional `SPOTIFY_FEATURED_ARTIST` byline when changing the selection. Restart Netlify Dev after a local change or redeploy after a production change. To pick from your recent plays, run `python3 scripts/connect_spotify.py --update-portfolio` with the same Spotify Developer app Client ID. Its redirect URI must include `http://127.0.0.1:8765/callback`. [Netlify CLI environment variables](https://cli.netlify.com/commands/env/) · [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)
+1. Set `SPOTIFY_FEATURED_URL` in your ignored `.env` for local testing, or in Vercel’s Production environment for the live site. Use a public Spotify track, playlist, or album link. Update or clear the optional `SPOTIFY_FEATURED_ARTIST` byline when changing the selection. Restart Vercel Dev after a local change or redeploy after a production change. To pick from your recent plays, run `python3 scripts/connect_spotify.py --update-portfolio` with the same Spotify Developer app Client ID. Its redirect URI must include `http://127.0.0.1:8765/callback`. [Vercel environment variables](https://vercel.com/docs/environment-variables) · [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)
 2. The site displays the [saved Hevy workout summary](assets/hevy-workouts.js) with its last sync date. Refresh that file from the connected Hevy account and redeploy to publish a newer snapshot. The calendar shows daily workout counts, the longest streak in each month, and monthly volume. Volume is weight multiplied by reps, with warm-ups excluded. The recent list shows up to three completed sessions with titles, dates, approximate durations, exercise names, and set counts. Workout dates use India time.
 
 The Spotify helper requests read-only access to recent plays and saves the selection in `.env` with `--update-portfolio`. The sleeve loads the cover from [Spotify’s oEmbed API](https://developer.spotify.com/personal/documentation/embeds/reference/oembed). The vinyl button controls playback through the [Spotify iFrame API](https://developer.spotify.com/personal/documentation/embeds/references/iframe-api). Playback starts on click, and Spotify may serve a preview. Revoke helper access through [Spotify Apps](https://www.spotify.com/account/apps/) at any time. To remove the featured selection, clear its URL in the environment and redeploy.

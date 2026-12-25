@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import { test } from "node:test";
-import handler from "../netlify/functions/portfolio-chat.mjs";
-import { publicPassages } from "../netlify/lib/portfolio-chat-evidence.mjs";
-import { portfolioFacts } from "../netlify/lib/portfolio-facts.mjs";
+import handler from "../server/portfolio-chat.mjs";
+import { publicPassages } from "../server/portfolio-chat-evidence.mjs";
+import { portfolioFacts } from "../server/portfolio-facts.mjs";
 import { chatCases, chatRequest, reviewOutcome } from "./portfolio-chat-cases.mjs";
 
 process.env.NVIDIA_API_KEY = "offline-test-key";

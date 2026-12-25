@@ -4,7 +4,6 @@
 !.env.example
 
 # Hosting CLIs and local tooling
-.netlify/
 .vercel/
 dist/
 node_modules/

@@ -31,11 +31,6 @@ async function loadSpotify() {
   };
 }
 
-export const config = {
-  path: "/api/off-the-record",
-  rateLimit: { windowLimit: 20, windowSize: 60, aggregateBy: ["ip"] }
-};
-
 export default async function handler(request) {
   if (request.method !== "GET") return new Response(null, { status: 405, headers: { Allow: "GET" } });
   const spotify = await loadSpotify().catch(() => ({ unavailable: true }));
