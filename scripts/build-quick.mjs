@@ -63,7 +63,9 @@ export async function buildQuickView(root, output) {
   <meta name="description" content="Yashik Garg’s work, experience, skills, and case studies on one plain page.">
   <meta name="theme-color" content="#101a22">
   <link rel="canonical" href="https://yashik.is-a.dev/">
-  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/mark-48.png?v=3" sizes="48x48" type="image/png">
+  <link rel="icon" href="assets/mark.svg?v=3" sizes="any" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/mark-180.png?v=3">
   <link rel="stylesheet" href="quick.css">
 </head>
 <body>
@@ -79,7 +81,7 @@ export async function buildQuickView(root, output) {
       ${contact}
     </address>
   </header>
-  <nav aria-label="On this page"><a href="./">3D version</a><a href="#about">About</a><a href="#experience">Experience</a><a href="#work">Projects</a><a href="#other-projects">Other projects</a><a href="#skills">Skills</a><a href="#cases">Case studies</a></nav>
+  <nav aria-label="On this page"><a href="./">Full details</a><a href="#about">About</a><a href="#experience">Experience</a><a href="#work">Projects</a><a href="#other-projects">Other projects</a><a href="#skills">Skills</a><a href="#cases">Case studies</a></nav>
   <main id="main">
     <section id="about"><h2>About</h2>${plain(inner("#about .stop-copy").replace(/<h2.*?<\/h2>/s, "").replace(/<div class="stop-actions">.*?<\/div>/s, ""))}</section>
     <section id="experience"><h2>Experience</h2>

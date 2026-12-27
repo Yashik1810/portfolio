@@ -18,7 +18,8 @@
   const chatForm = within("#chat-form");
   const chatInput = within("#chat-question");
   const chatStatus = within("#chat-status");
-  const suggestionButtons = [...within("#chat-suggestions").querySelectorAll("button")];
+  const suggestions = within("#chat-suggestions");
+  const suggestionButtons = [...suggestions.querySelectorAll("button")];
   const send = chatForm.querySelector("button");
   const questions = [];
   const portfolioSources = [
@@ -104,6 +105,11 @@
   async function ask(value, topic) {
     const question = value.trim();
     if (send.disabled || !question) return;
+    // The suggestions are only there to start the conversation.
+    const chosen = suggestions.contains(document.activeElement);
+    suggestions.hidden = true;
+    // Keep the keyboard in the chat, without opening the keys on a touch screen.
+    if (chosen) (matchMedia("(pointer: coarse)").matches ? within("#chat-title") : chatInput).focus({ preventScroll: true });
     addMessage("You", question);
     chatInput.value = "";
     const previousQuestions = questions.slice(-3);
@@ -117,7 +123,7 @@
       return;
     }
 
-    const unavailable = "The AI assistant is unavailable right now. Try a suggested question or open the portfolio sources below.";
+    const unavailable = "The AI assistant is unavailable right now. You can find the answer in the portfolio sources below.";
     if (location.protocol === "file:") {
       addMessage("Portfolio assistant", unavailable, portfolioSources);
       return;

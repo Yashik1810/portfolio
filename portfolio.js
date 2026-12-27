@@ -17,7 +17,8 @@ enhanceDropdowns(document);
     } else {
       if (drawer.open) drawer.close();
       actions.before(navigation);
-      actions.append(quick, resume);
+      actions.prepend(quick);
+      actions.append(resume);
     }
     toggle.hidden = !mobile.matches;
   }
