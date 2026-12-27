@@ -52,7 +52,7 @@
     vinyl.toggleAttribute("data-playing", state === "playing");
     const action = { idle: "Play featured track", starting: "Cancel playback", playing: "Pause featured track" };
     playButton.setAttribute("aria-label", action[state]);
-    playButton.firstElementChild.textContent = { idle: "▶", starting: "…", playing: "Ⅱ" }[state];
+    playButton.dataset.state = state;
     playbackStatus.textContent = message;
   }
 
@@ -341,7 +341,21 @@
     }
     renderSpotify(activity?.spotify);
     void loadSpotifyArtwork();
-    preparePlayer();
+    prepareAtRest();
+  }
+
+  /** Spotify's player is heavy to start, so it waits for a pause in scrolling. */
+  function prepareAtRest() {
+    let timer;
+    const wait = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        window.removeEventListener("scroll", wait);
+        preparePlayer();
+      }, 500);
+    };
+    window.addEventListener("scroll", wait, { passive: true });
+    wait();
   }
 
   renderHevy(savedHevy);

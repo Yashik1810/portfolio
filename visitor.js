@@ -3,294 +3,16 @@
 (() => {
   const dock = document.querySelector("#visitor-dock");
   const within = (selector) => dock.querySelector(selector);
-  const tourPanel = within("#tour-panel");
   const chatPanel = within("#chat-panel");
-  const guideLaunch = within("#guide-launch");
-  const tourTitle = within("#tour-title");
-  const tourDescription = within("#tour-description");
-  const tourProgress = within("#tour-progress");
-  const tourAction = within("#tour-action");
-  const tourNext = within("#tour-next");
-  const tourBack = within("#tour-back");
-  const header = document.querySelector(".site-header");
-  const spotlight = document.querySelector("#tour-spotlight");
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const guideSessionKey = "yashik-portfolio-tour-invited";
-  const gutter = 12;
-  const gap = 16;
-  const spotlightPadding = 7;
-  const stops = [
-    { title: "Yashik Garg", target: "#hero-name", region: "#top", anchor: "#top .hero-copy", text: "Yashik works across the stack. Follow the tour to see what he’s built, from user interfaces to backend services." },
-    { title: "Architecture breakdown", target: "#platform-title", region: "#workspace-platform", text: "Explore how the workspaces connect their editor, backend services, and shared renderer." },
-    {
-      title: "Agenoria", target: "#replay-retry", region: "#agenoria", anchor: ".architecture-lab",
-      text: "Replay a worker retry and see how PostgreSQL protects the second attempt’s result.",
-      action: { label: "Replay worker retry", result: ".architecture-lab", highlight: "#retry-log-title", text: "Follow the diagram and event log to see what happens when Worker A’s late result arrives." }
-    },
-    {
-      title: "Visual Site Builder", target: "#demo-release", region: "#vsb", anchor: "#builder",
-      text: "Compare an edited draft with its published snapshot, then change the sample catalogue availability.",
-      action: { label: "Compare a release", result: "#release-comparison, .builder-footer", highlight: "#catalogue-refresh", text: "Edit the draft headline and try changing catalogue availability. The published copy stays fixed." }
-    },
-    { title: "Client work", target: "#client-work h3", region: "#client-work, #client-work ~ :is(.project-card, .project-note)", placement: "above", text: "Explore the client implementations for checkout, commerce, and publishing." },
-    { title: "Personal projects", target: "#personal-title", region: "#personal-work", text: "See projects in ticketing, kidney-disease monitoring, and hybrid-network handover." },
-    { title: "Experience", target: "#experience-title", region: "#experience", text: "Follow the timeline from internships and LiFi research to building production software." },
-    { title: "Contact", target: "#contact-title", region: "#contact", text: "Find my contact details, résumé, and profiles. Ask the portfolio assistant if you’re looking for something specific." }
-  ];
-  let stopIndex = -1;
-  let highlighted;
-  let focusRegions = [];
-  let guideAnchors = [];
-  let placementFrame;
-  let guideChoice;
-  const guideResizeObserver = new ResizeObserver(schedulePlacement);
-  try {
-    guideChoice = sessionStorage.getItem(guideSessionKey);
-  } catch {
-    // The current page can still remember the visitor's choice.
+  // The button sits in the header, where it cannot cover the scene or the text.
+  const launch = document.querySelector("#chat-open");
+
+  function showChat(open) {
+    chatPanel.hidden = !open;
+    launch.setAttribute("aria-expanded", String(open));
   }
 
-  function panels(guideState, chatOpen = false) {
-    const tourOpen = guideState !== "closed";
-    const modal = guideState === "invitation";
-    if (tourPanel.open && (!tourOpen || tourPanel.matches(":modal") !== modal)) tourPanel.close();
-    tourPanel.dataset.state = guideState;
-    tourPanel.hidden = !tourOpen;
-    guideLaunch.hidden = tourOpen;
-    guideLaunch.setAttribute("aria-expanded", String(tourOpen || chatOpen));
-    guideLaunch.setAttribute("aria-label", chatOpen ? "Close chat" : "Open portfolio guide");
-    chatPanel.hidden = !chatOpen;
-    if (tourOpen && !tourPanel.open) {
-      if (modal) tourPanel.showModal();
-      else tourPanel.show();
-    }
-  }
-
-  function rememberChoice(choice) {
-    guideChoice = choice;
-    try {
-      sessionStorage.setItem(guideSessionKey, choice);
-    } catch {
-      // The current page can still remember the visitor's choice.
-    }
-  }
-
-  function clearHighlight() {
-    highlighted?.removeAttribute("data-tour-highlight");
-    highlighted = undefined;
-    focusRegions = [];
-    guideAnchors = [];
-    spotlight.hidden = true;
-    guideResizeObserver.disconnect();
-  }
-
-  function showInvitation() {
-    rememberChoice("invited");
-    panels("invitation");
-  }
-
-  function moveGuide(left, top) {
-    tourPanel.style.setProperty("--guide-x", Math.round(left) + "px");
-    tourPanel.style.setProperty("--guide-y", Math.round(top) + "px");
-  }
-
-  function clamp(value, min, max) {
-    return Math.min(Math.max(value, min), max);
-  }
-
-  function viewportBounds() {
-    return { left: gutter, right: document.documentElement.clientWidth - gutter, top: header.getBoundingClientRect().bottom + gutter, bottom: window.innerHeight - gutter };
-  }
-
-  function regionBounds(elements) {
-    const bounds = elements.filter((element) => element.getClientRects().length).map((element) => element.getBoundingClientRect());
-    if (!bounds.length) return null;
-    return {
-      left: Math.min(...bounds.map((rect) => rect.left)) - spotlightPadding,
-      right: Math.max(...bounds.map((rect) => rect.right)) + spotlightPadding,
-      top: Math.min(...bounds.map((rect) => rect.top)) - spotlightPadding,
-      bottom: Math.max(...bounds.map((rect) => rect.bottom)) + spotlightPadding
-    };
-  }
-
-  function cueBounds() {
-    if (highlighted.matches("h2, h3, h4")) {
-      const heading = document.createRange();
-      heading.selectNodeContents(highlighted);
-      return heading.getBoundingClientRect();
-    }
-    return highlighted.getBoundingClientRect();
-  }
-
-  function paintSpotlight(focus, viewport) {
-    const left = Math.max(focus.left, 0);
-    const right = Math.min(focus.right, document.documentElement.clientWidth);
-    const top = Math.max(focus.top, viewport.top - gutter);
-    const bottom = Math.min(focus.bottom, window.innerHeight);
-    spotlight.hidden = right <= left || bottom <= top;
-    if (!spotlight.hidden) {
-      Object.assign(spotlight.style, { left: left + "px", top: top + "px", width: right - left + "px", height: bottom - top + "px" });
-    }
-  }
-
-  function placeGuide() {
-    placementFrame = undefined;
-    if (!focusRegions.length || tourPanel.dataset.state !== "tour") return;
-    const focus = regionBounds(focusRegions);
-    const viewport = viewportBounds();
-    const width = tourPanel.offsetWidth;
-    const height = tourPanel.offsetHeight;
-    const maxX = viewport.right - width;
-    const maxY = Math.max(gutter, viewport.bottom - height);
-    const minY = Math.min(viewport.top, maxY);
-    if (!focus || focus.bottom <= viewport.top || focus.top >= viewport.bottom) {
-      spotlight.hidden = true;
-      moveGuide(maxX, maxY);
-      return;
-    }
-
-    paintSpotlight(focus, viewport);
-    const cue = cueBounds();
-    const left = window.innerWidth < 640 ? maxX : clamp(cue.right + gap, viewport.left, maxX);
-    const above = focus.top - height - gap;
-    if (stops[stopIndex].placement === "above") {
-      moveGuide(left, clamp(above, minY, maxY));
-      return;
-    }
-
-    // Prefer space outside the whole section, then keep the current controls clear.
-    for (const region of [focus, regionBounds(guideAnchors)]) {
-      if (!region) continue;
-      const rightSide = region.right + gap;
-      const leftSide = region.left - width - gap;
-      if (rightSide <= maxX || leftSide >= viewport.left) {
-        moveGuide(rightSide <= maxX ? rightSide : leftSide, clamp(cue.top, minY, maxY));
-        return;
-      }
-
-      const aboveRegion = region.top - height - gap;
-      const belowRegion = region.bottom + gap;
-      if (aboveRegion >= minY || belowRegion <= maxY) {
-        const top = aboveRegion >= minY ? aboveRegion : belowRegion;
-        moveGuide(left, clamp(top, minY, maxY));
-        return;
-      }
-    }
-
-    const guideAbove = cue.top - minY >= viewport.bottom - cue.bottom;
-    moveGuide(left, guideAbove ? minY : maxY);
-  }
-
-  function schedulePlacement() {
-    if (focusRegions.length && placementFrame === undefined) placementFrame = requestAnimationFrame(placeGuide);
-  }
-
-  function focusTourRegion(anchorSelector) {
-    const stop = stops[stopIndex];
-    focusRegions = [...document.querySelectorAll(stop.region)];
-    guideAnchors = anchorSelector ? [...document.querySelectorAll(anchorSelector)] : focusRegions;
-    guideResizeObserver.observe(tourPanel);
-    for (const element of new Set([...focusRegions, ...guideAnchors])) guideResizeObserver.observe(element);
-    const anchor = regionBounds(guideAnchors);
-    if (!anchor) return;
-    const viewport = viewportBounds();
-    const sideRoom = Math.max(anchor.left - viewport.left, viewport.right - anchor.right);
-    const above = stop.placement === "above";
-    const desiredTop = !above && sideRoom >= tourPanel.offsetWidth + gap
-      ? viewport.top + gap : viewport.top + tourPanel.offsetHeight + gap + (above ? spotlightPadding : 0);
-    const keepCueVisible = cueBounds().bottom - viewport.bottom + gap;
-    window.scrollTo({
-      top: window.scrollY + Math.max(anchor.top - desiredTop, keepCueVisible),
-      behavior: reducedMotion.matches ? "instant" : "smooth"
-    });
-    if (!reducedMotion.matches) tourPanel.animate([{ opacity: 0.55 }, { opacity: 1 }], { duration: 180 });
-    schedulePlacement();
-  }
-
-  function showStop(index) {
-    const stop = stops[index];
-    clearHighlight();
-    stopIndex = index;
-    highlighted = document.querySelector(stop.target);
-    if (highlighted.closest("[data-category][hidden]")) document.querySelector('[data-filter="all"]').click();
-    if (stop.target === "#demo-release") takeOverBuilder();
-    highlighted.setAttribute("data-tour-highlight", "");
-    tourProgress.hidden = false;
-    tourProgress.textContent = "Stop " + (index + 1) + " of " + stops.length;
-    tourTitle.textContent = stop.title;
-    tourDescription.textContent = stop.text;
-    tourAction.hidden = !stop.action;
-    tourAction.textContent = stop.action?.label || "";
-    within("#tour-invite-actions").hidden = true;
-    within("#tour-followup").hidden = true;
-    within("#tour-navigation").hidden = false;
-    tourBack.disabled = index === 0;
-    tourNext.textContent = index === stops.length - 1 ? "Finish" : "Next";
-    panels("tour");
-    tourTitle.focus({ preventScroll: true });
-    focusTourRegion(stop.anchor);
-  }
-
-  function closeTour() {
-    if (tourPanel.dataset.state !== "followup") rememberChoice("chat");
-    clearHighlight();
-    stopIndex = -1;
-    panels("closed");
-    guideLaunch.focus({ preventScroll: true });
-  }
-
-  function showFollowup(completed) {
-    rememberChoice(completed ? "finished" : "chat");
-    clearHighlight();
-    stopIndex = -1;
-    tourTitle.textContent = completed ? "That’s the tour!" : "Want to ask a question?";
-    tourDescription.textContent = completed ? "Ask me something about Yashik or take another look around." : "Ask me about Yashik’s projects, skills, or experience.";
-    tourProgress.hidden = true;
-    tourAction.hidden = true;
-    within("#tour-invite-actions").hidden = true;
-    within("#tour-navigation").hidden = true;
-    within("#tour-followup").hidden = false;
-    within("#tour-restart").hidden = !completed;
-    panels("followup");
-    tourTitle.focus({ preventScroll: true });
-  }
-
-  guideLaunch.addEventListener("click", () => {
-    if (!chatPanel.hidden) closeChat();
-    else if (guideChoice === "finished") showFollowup(true);
-    else if (guideChoice === "chat") openChat();
-    else showInvitation();
-  });
-  within("#tour-close").addEventListener("click", closeTour);
-  within("#tour-later").addEventListener("click", () => showFollowup(false));
-  within("#tour-exit").addEventListener("click", () => showFollowup(false));
-  within("#tour-start").addEventListener("click", () => showStop(0));
-  within("#tour-restart").addEventListener("click", () => showStop(0));
-  within("#tour-ask").addEventListener("click", openChat);
-  tourPanel.addEventListener("cancel", (event) => {
-    event.preventDefault();
-    closeTour();
-  });
-  tourBack.addEventListener("click", () => showStop(stopIndex - 1));
-  tourNext.addEventListener("click", () => {
-    if (stopIndex === stops.length - 1) showFollowup(true);
-    else showStop(stopIndex + 1);
-  });
-  tourAction.addEventListener("click", () => {
-    const stop = stops[stopIndex];
-    const action = stop.action;
-    if (!action || tourAction.hidden) return;
-    if (stop.target !== "#replay-retry" || highlighted.textContent !== "Pause replay") highlighted.click();
-    clearHighlight();
-    highlighted = document.querySelector(action.highlight);
-    highlighted.setAttribute("data-tour-highlight", "");
-    tourDescription.textContent = action.text;
-    tourAction.hidden = true;
-    tourTitle.focus({ preventScroll: true });
-    focusTourRegion(action.result);
-  });
-  window.addEventListener("scroll", schedulePlacement, { passive: true });
-  window.addEventListener("resize", schedulePlacement);
+  launch.addEventListener("click", () => chatPanel.hidden ? openChat() : closeChat());
 
   const chatLog = within("#chat-log");
   const chatForm = within("#chat-form");
@@ -341,14 +63,12 @@
   };
 
   function closeChat() {
-    panels("closed");
-    guideLaunch.focus({ preventScroll: true });
+    showChat(false);
+    launch.focus({ preventScroll: true });
   }
 
   function openChat() {
-    clearHighlight();
-    stopIndex = -1;
-    panels("closed", true);
+    showChat(true);
     within("#chat-title").focus({ preventScroll: true });
   }
 
@@ -372,10 +92,7 @@
       link.textContent = label;
       const target = href.startsWith("#") ? document.getElementById(href.slice(1)) : null;
       if (target) {
-        link.addEventListener("click", () => {
-          if (target.closest("[data-category][hidden]")) document.querySelector('[data-filter="all"]').click();
-          closeChat();
-        });
+        link.addEventListener("click", () => closeChat());
       }
       links.append(link);
     }
@@ -434,18 +151,9 @@
 
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || event.defaultPrevented || document.querySelector("dialog:modal")) return;
-    if (!tourPanel.hidden) closeTour();
-    else if (!chatPanel.hidden) closeChat();
+    if (!chatPanel.hidden) closeChat();
   });
 
-  function showDock() {
-    dock.hidden = false;
-    if (!location.hash && !guideChoice) showInvitation();
-  }
-
-  if (document.documentElement.hasAttribute("data-startup")) {
-    document.addEventListener("portfolio:ready", showDock, { once: true });
-  } else {
-    showDock();
-  }
+  dock.hidden = false;
+  launch.hidden = false;
 })();

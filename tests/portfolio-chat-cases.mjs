@@ -30,8 +30,8 @@ export const chatCases = [
     id: "research-follow-up",
     question: "Did that research receive a paper award?",
     previousQuestions: ["What did Yashik study during his project internship at IIIT Delhi?"],
-    evidence: [{ source: "iiit", fragment: "awarded Best Paper in the Women in Engineering category at IEEE ANTS 2025." }],
-    terms: [/best paper/i, /women in engineering/i, /ANTS/i]
+    evidence: [{ source: "iiit", fragment: "awarded Best Paper in the WIE category at IEEE ANTS 2025." }],
+    terms: [/best paper/i, /\bWIE\b/, /ANTS/i]
   },
   {
     id: "procurement-impact",

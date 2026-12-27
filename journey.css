@@ -1,0 +1,273 @@
+@font-face {
+  font-family: "Archivo";
+  src: url("assets/fonts/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+:root { --job: #ff5a2e; --head: 72px; --side: max(5%, calc(50% - 628px)); --copy: min(40%, 500px); --copy-end: calc(var(--side) + var(--copy)); }
+h1, h2, h3 { font-stretch: 112%; }
+h2 { letter-spacing: -.035em; }
+
+.journey { position: relative; display: grid; isolation: isolate; }
+.journey-stage, .journey-rail, .journey-stops { grid-area: 1 / 1; min-width: 0; }
+.journey-stage { position: sticky; top: var(--head); height: calc(100svh - var(--head)); overflow: clip; z-index: 0; }
+#journey-canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .7s; touch-action: pan-y pinch-zoom; }
+.scene-live #journey-canvas { opacity: 1; }
+/* The hall stays visible behind the text, dimmed enough to read over. */
+:root {
+  --shade-left: linear-gradient(90deg, #101a22f0 0, #101a22ee calc(var(--copy-end) - 130px), #101a22e6 var(--copy-end), #101a2266 calc(var(--copy-end) + 70px), #101a2200 calc(var(--copy-end) + 160px));
+  --shade-right: linear-gradient(270deg, #101a22f0 0, #101a22ee calc(calc(var(--copy-end) + 12px) - 130px), #101a22e6 calc(var(--copy-end) + 12px), #101a2266 calc(calc(var(--copy-end) + 12px) + 70px), #101a2200 calc(calc(var(--copy-end) + 12px) + 160px));
+  --shade-bottom: linear-gradient(0deg, #101a22 0, #101a22f2 175px, #101a22b0 245px, #101a2200 350px);
+  --shade-wide: linear-gradient(0deg, #101a22e6 0, #101a22a8 150px, #101a2200 330px), linear-gradient(90deg, #101a22e0 0, #101a22a0 18%, #101a2200 38%, #101a2200 64%, #101a22a8 84%, #101a22e0 100%);
+}
+.journey-stage::after, .stop-still::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, #101a22 0, #101a2200 14%); }
+.stage-shades i { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: var(--shade-left); }
+[data-away] > * { pointer-events: none !important; }
+/* Whatever the keyboard reaches is always visible. */
+.stop-copy:has(:focus-visible) { opacity: 1 !important; }
+[data-shade="right"], [data-text="right"] { --shade-left: var(--shade-right); }
+[data-shade="bottom"], [data-text="bottom"] { --shade-left: var(--shade-bottom); }
+[data-shade="wide"], [data-text="wide"] { --shade-left: var(--shade-wide); }
+.stop-still::after { background: var(--shade-left), linear-gradient(0deg, #101a22 0, #101a2200 14%); }
+.job-readout { position: absolute; right: 24px; bottom: 28px; z-index: 1; display: flex; align-items: center; gap: 9px; padding: 9px 14px; border-radius: 7px; background: var(--paper); font-size: 14px; }
+.job-readout[data-left] { right: auto; left: 24px; }
+.job-readout small { color: var(--muted); font-size: 14px; }
+/* The names above the career buildings. */
+.scene-tags { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; }
+.scene-tags span { position: absolute; top: 0; left: 0; margin: -30px 0 0; padding: 3px 8px; border-radius: 5px; background: #101a22d9; color: var(--muted); font-size: 14px; font-weight: 600; line-height: 1.3; white-space: nowrap; transform: translateX(-50%); }
+.scene-tags [data-current] { z-index: 1; background: var(--green); color: var(--on-accent); }
+.job-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--job); }
+/* A map of the line. Names show for the current stop, and for all of them on hover or keyboard focus. */
+.journey-rail { position: sticky; top: var(--head); height: calc(100svh - var(--head)); z-index: 3; pointer-events: none; }
+.journey-nav { pointer-events: auto; position: absolute; top: 50%; right: 18px; z-index: 1; translate: 0 -50%; }
+/* A quiet backing, so the dots stay readable over any part of the scene. */
+.journey-nav::before { content: ""; position: absolute; inset: -6px -6px -6px auto; width: 34px; border-radius: 9px; background: #101a22cc; }
+.journey-nav ol { position: relative; margin: 0; padding: 0; list-style: none; }
+.journey-nav ol::before { content: ""; position: absolute; inset: 14px 10px 14px auto; width: 2px; background: #5d707b; }
+.journey-nav a { position: relative; display: flex; align-items: center; justify-content: flex-end; min-height: 32px; padding-right: 32px; font-size: 14px; font-weight: 600; line-height: 1.2; }
+.journey-nav a::after { content: ""; position: absolute; right: 5px; width: 12px; height: 12px; border: 2px solid #9fb1ba; border-radius: 3px; background: var(--paper); }
+.journey-nav a[aria-current]::after { border-color: var(--green); background: var(--green); }
+.journey-nav span { padding: 4px 10px; border-radius: 5px; background: var(--paper); color: var(--muted); opacity: 0; transition: opacity var(--quick); }
+.journey-nav :is(a[aria-current], a:focus-visible) span, .journey-nav ol:is(:hover, :focus-within) span { opacity: 1; }
+.journey-nav :is(a:hover, a[aria-current]) span { color: var(--ink); }
+[data-crowded] .journey-nav ol:not(:hover, :focus-within) span { opacity: 0; }
+
+.journey-stops { position: relative; z-index: 1; pointer-events: none; }
+.stop { position: relative; }
+.stop-track { min-height: 140svh; padding-bottom: 9svh; }
+.stop-track[data-beats="2"] { min-height: 180svh; }
+.stop-hero { min-height: calc(100svh - var(--head)); display: grid; align-items: center; }
+.stop-copy { position: relative; z-index: 1; width: var(--copy); margin-left: var(--side); }
+.stop-track .stop-copy { position: sticky; top: var(--pin, 16svh); }
+.stop-copy > *, .bench { pointer-events: auto; }
+/* Three stops break the pattern: text on the right, along the bottom, or around the scene. */
+@media (min-width: 861px) {
+  [data-text="right"] .stop-copy { margin-left: calc(100% - var(--copy-end) - 12px); }
+  [data-text="bottom"] .stop-copy { display: grid; grid-template-columns: 1.05fr 1.1fr 1fr; gap: 0 clamp(28px, 3.6vw, 64px); align-items: end; width: auto; margin-inline: var(--side) max(var(--side), 70px); }
+  [data-text="bottom"] .stop-copy > .stop-result > .stop-proof { margin: 0; }
+  [data-text="bottom"] .stop-lede { margin-bottom: 0; }
+  [data-text="bottom"] .stop-actions { margin-top: 16px; }
+  [data-text="wide"] .stop-copy { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr; row-gap: clamp(18px, 4svh, 48px); width: auto; min-height: calc(100svh - var(--head) - 84px); margin-inline: var(--side) max(var(--side), 70px); }
+  [data-text="wide"] h2, [data-text="wide"] .stop-facts-big { grid-column: 1 / -1; }
+  [data-text="wide"] .stop-facts-big { justify-content: space-between; margin: 0; pointer-events: none; }
+  [data-text="wide"] .stop-facts-big dt { font-size: clamp(92px, 11.5vw, 230px); line-height: .86; letter-spacing: -.055em; }
+  [data-text="wide"] .stop-facts-big dd { max-width: 25ch; margin-top: 10px; font-size: 16px; }
+  [data-text="wide"] .stop-facts-big > :last-child { text-align: right; }
+  [data-text="wide"] .stop-facts-big > :last-child dd { margin-left: auto; }
+  [data-text="wide"] .stop-copy > p { max-width: 44ch; align-self: end; }
+}
+.stop-copy h1 { font-size: clamp(42px, 4.9vw, 74px); font-weight: 750; line-height: 1; letter-spacing: -.04em; text-wrap: balance; }
+.hero-line { margin-top: 16px; font-size: clamp(23px, 2.2vw, 33px); font-weight: 600; font-stretch: 108%; letter-spacing: -.02em; line-height: 1.15; }
+.hero-role { margin-top: 24px; font-size: 18px; font-weight: 600; }
+.hero-description { max-width: 40ch; margin: 6px 0 28px; color: var(--muted); font-size: 18px; }
+.stop-hero .actions { row-gap: 14px; }
+.signal-button { background: var(--job); border-color: var(--job); color: #14202b; }
+.signal-button:hover { background: #ff7650; border-color: #ff7650; }
+.stop-name { margin-bottom: 12px; color: var(--green); font-size: 16px; font-weight: 600; }
+.stop-copy h2 { font-size: clamp(33px, 3.5vw, 52px); font-weight: 750; line-height: 1.03; text-wrap: balance; }
+.stop-copy p:not([class]) { color: var(--muted); font-size: 16px; }
+.stop-copy p { text-wrap: pretty; }
+.stop-copy p + p:not([class]) { margin-top: 10px; }
+.stop-copy .stop-lede + p { margin-top: 0; }
+.stop-lede { margin: 14px 0 10px; font-size: 20px; font-weight: 600; line-height: 1.35; }
+.stop-proof { margin: 20px 0; font-size: 16px; line-height: 1.4; }
+.stop-proof strong { display: block; font-size: 34px; font-stretch: 112%; line-height: 1.15; letter-spacing: -.025em; }
+.stop-paper, .stop-hint { color: var(--muted); font-size: 16px; }
+.stop-hint { margin-top: 12px; }
+.stop-facts { display: flex; gap: 28px; margin: 18px 0; }
+.stop-facts dt { font-size: 34px; font-weight: 600; font-stretch: 112%; line-height: 1.15; letter-spacing: -.025em; }
+.stop-facts dd { max-width: 21ch; margin: 0; font-size: 16px; line-height: 1.35; }
+.stop-facts-big dt { font-size: clamp(48px, 5vw, 76px); line-height: 1; }
+.stop-list { margin: 16px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.stop-list li { border-bottom: 1px solid var(--line); }
+.stop-list :is(a, button) { display: grid; grid-template-columns: 1fr auto; gap: 1px 16px; align-items: baseline; width: 100%; min-height: 44px; padding: 9px 0; border: 0; background: none; color: inherit; font-size: 16px; line-height: 1.3; text-align: left; align-content: center; cursor: pointer; }
+.stop-list strong { font-size: 16px; font-weight: 600; }
+.stop-list span { color: #c2d0d7; font-size: 16px; }
+.stop-list :is(a, button):hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.stop-roles a { grid-template-columns: 9.6em 1fr; }
+.stop-roles span:first-child { grid-row: 1 / 3; }
+.stop-roles :is(strong, span:last-child) { grid-column: 2; }
+/* The roles sit on a length of track. Each dot fills once the cart has passed that building. */
+.stop-roles { position: relative; padding-left: 38px; border: 0; }
+.stop-roles::before { content: ""; position: absolute; inset: 22px auto 22px 3px; width: 18px; background: linear-gradient(90deg, #0000 3px, #b9c6cc 3px 5px, #0000 5px 13px, #b9c6cc 13px 15px, #0000 15px), repeating-linear-gradient(#5d707b 0 3px, #0000 3px 10px); }
+.stop-roles li { position: relative; }
+.stop-roles li:last-child { border: 0; }
+.stop-roles li::before { content: ""; position: absolute; left: -38px; top: 50%; width: 24px; height: 24px; border: 2px solid #b9c6cc; border-radius: 5px; background: var(--paper); translate: 0 -50%; box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 12px #3a4d58; transition: box-shadow var(--move); }
+.stop-roles li:is([data-passed], :hover, :focus-within)::before { box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 12px var(--green); }
+.stop-clients button { grid-template-columns: auto 1fr auto; }
+.chip { align-self: center; width: 12px; height: 12px; margin: 0 5px; border-radius: 2px; background: var(--chip); opacity: .5; transition: opacity var(--move), box-shadow var(--move); }
+/* The platform now on the stage. */
+[data-shown] .chip, li:is(:hover, :focus-within) > button > .chip { opacity: 1; box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--chip); }
+.stop-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; margin-top: 18px; }
+.stop-pair h3 { font-size: 16px; letter-spacing: 0; font-stretch: 100%; color: var(--muted); }
+.stop-pair .stop-list { margin-top: 8px; }
+.stop-pair .stop-list button { grid-template-columns: minmax(0, 1fr); padding: 6px 0; }
+.stop-pair .stop-list span { color: var(--muted); font-size: 14px; }
+.stop-terms { display: grid; gap: 9px; margin: 18px 0 0; }
+.stop-terms > div { display: grid; grid-template-columns: 8.4em 1fr; gap: 14px; font-size: 16px; line-height: 1.35; }
+.stop-terms dt { font-weight: 600; }
+.stop-terms dd { margin: 0; color: var(--muted); }
+.email-link { font-size: clamp(20px, 1.9vw, 27px); }
+.phone-link { display: block; width: fit-content; margin-top: 6px; font-size: 18px; }
+.contact-links { display: grid; margin-top: 22px; }
+.contact-links a { display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--line); font-weight: 600; }
+.contact-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.stop-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: 22px; }
+button.text-link { min-height: 44px; padding: 0; border: 0; background: none; }
+
+.bench { position: relative; z-index: 2; width: min(1256px, 90%); margin: 0 auto; }
+.bench > summary { width: fit-content; padding: 11px 0; list-style-position: inside; font-weight: 600; cursor: pointer; }
+.bench:not([open]) > summary { position: absolute; bottom: 20px; opacity: 0; pointer-events: none; }
+.bench:not([open]) > summary:focus-visible { opacity: 1; }
+.bench[open] { padding: 12px 20px 22px; border-radius: 12px; background: var(--surface); margin-bottom: 26svh; }
+.bench, .bench :is(.builder, .architecture-lab, #replay-retry, .platform-map, #credentials-title) { scroll-margin-top: var(--land, calc(var(--head) + 20px)); }
+
+/* Still images stand in until the scene is ready, and whenever it cannot run. */
+.stop-still { position: absolute; inset: 0; pointer-events: none; transition: opacity .7s; }
+.stop-still img { position: sticky; top: var(--head); width: 100%; height: calc(100svh - var(--head)); object-fit: cover; }
+/* The loading screen covers them, so they are only fetched if they will be seen. */
+.scene-loading .stop-still { display: none; }
+.scene-live .stop-still { opacity: 0; display: none; transition: opacity .7s, display .7s allow-discrete; }
+
+/* Without the moving scene there is nothing to pace, so the stops sit closer together. */
+.scene-off .stop-track { min-height: calc(100svh - var(--head)); display: grid; align-items: center; padding-block: 5svh; }
+.scene-off .stop-track .stop-copy { position: relative; top: 0; }
+.scene-off .stop-still img { position: static; height: 100%; }
+.scene-off :is(#journey-canvas, .job-readout, .scene-tags) { visibility: hidden; }
+.scene-off .journey-stage { z-index: 2; pointer-events: none; }
+.scene-off .journey-stage::after, .scene-off .stage-shades { display: none; }
+.scene-off .journey-nav ol:not(:hover, :focus-within) span { opacity: 0; }
+/* A large monitor gets larger text and narrower margins, not a wider empty edge. */
+@media (min-width: 1600px) {
+  :root { --side: max(6vw, calc(50% - 940px)); --copy: min(38%, 620px); }
+  .wrap { width: min(1880px, 88%); }
+  .bench { width: min(1500px, 84%); }
+  .stop-copy h1 { font-size: clamp(74px, 5vw, 104px); }
+  .stop-copy h2 { font-size: clamp(52px, 3.5vw, 70px); }
+  .stop-copy p:not([class]), .hero-description, .stop-terms > div, .stop-list strong { font-size: 19px; }
+  .stop-lede, .hero-role { font-size: 23px; }
+  .stop-list span, .stop-facts dd, .stop-proof, .stop-name, .stop-paper, .stop-hint { font-size: 17px; }
+  [data-text="wide"] .stop-facts-big dd { font-size: 19px; }
+  .stop-copy .button, .main-nav, .site-header .button, .quick-link { font-size: 16px; }
+}
+@media (max-width: 860px) {
+  :root { --head: 63px; --stage: 42svh; }
+  .journey-stage { height: var(--stage); z-index: 2; transition: transform var(--move); }
+  /* A demo that has reached the top gets the whole screen. */
+  [data-reading] .journey-stage { transform: translateY(-100%); }
+  .journey-nav { transition: opacity var(--quick); }
+  [data-reading] .journey-nav { opacity: 0; }
+  .journey-stage::after, .stop-still::after { background: linear-gradient(0deg, var(--paper), #101a2200 16%); }
+  .stage-shades { display: none; }
+  /* On a phone the map becomes a row of marks under the header. The menu does the travelling. */
+  .journey-rail { height: 0; }
+  .journey-nav { inset: 9px 5% auto; translate: none; pointer-events: none; }
+  .journey-nav::before, .journey-nav ol::before, .journey-nav span { display: none; }
+  .journey-nav ol { display: flex; gap: 4px; }
+  .journey-nav li { flex: 1; }
+  .journey-nav a { min-height: 0; height: 4px; padding: 0; border-radius: 2px; background: #a9b9c259; transition: background var(--move); }
+  .journey-nav a::after { display: none; }
+  .journey-nav li:has(~ li [aria-current]) a, .journey-nav a[aria-current] { background: var(--green); }
+  .scene-tags span:not([data-current]) { display: none; }
+  .job-readout, .job-readout[data-left] { right: auto; left: 5%; bottom: 8px; padding: 5px 9px; font-size: 14px; }
+  .stop-track, .stop-track[data-beats] { min-height: 0; padding-bottom: 13svh; }
+  .stop-hero { min-height: 0; padding-bottom: 9svh; align-items: start; }
+  .stop-copy { width: auto; margin-inline: 5%; }
+  .stop-track .stop-copy { position: relative; top: 0; }
+  .stop-hero .stop-copy { padding-top: calc(var(--stage) + 16px); }
+  .stop-copy h1 { font-size: clamp(38px, 11.4vw, 60px); }
+  .hero-line { margin-top: 8px; }
+  .hero-role { margin-top: 12px; font-size: 16px; }
+  .hero-description { margin: 3px 0 18px; font-size: 16px; line-height: 1.45; }
+  .bench { z-index: 3; }
+  .bench[open] { padding-inline: 8px; }
+  /* The stage keeps its place while the scene loads, so nothing moves when it appears. */
+  html:not(.scene-loading, .scene-live) .journey-stage { background: var(--paper) url("assets/stills/hero-tall.webp") center / cover; }
+  html:not(.scene-off) .stop-still { display: none; }
+  /* Links to a stop land under the stage, not behind it. The stage makes way for an open demo. */
+  html:not(.scene-off) .stop:not(.stop-hero) { scroll-margin-top: var(--stage); }
+  html { --land: 12px; }
+  .stop-still { inset: 0 0 auto; }
+  .stop-still img, .scene-off .stop-still img { position: static; height: var(--stage); }
+  .scene-off .journey-stage { display: none; }
+  .scene-off .stop-track { display: block; min-height: 0; padding-block: calc(var(--stage) + 12px) 6svh; }
+}
+@media (max-width: 460px) { .stop-pair { grid-template-columns: minmax(0, 1fr); gap: 18px; } .stop-roles a { grid-template-columns: 8em 1fr; } .stop-terms > div { grid-template-columns: minmax(0, 1fr); gap: 0; } .stop-hero .actions { gap: 8px; } .stop-hero .actions .button { padding-inline: 14px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } #journey-canvas, .stop-still, .stop-roles li::before { transition: none; } }
+
+/* The loading screen: a drawing of the first view that a pen reveals while the scene loads. The drawing lies exactly
+   where the scene will be, so the lines turn into the real thing. Everything moves by transforms, so the pen keeps
+   moving while the browser is busy building. */
+.loader { --stage-h: calc(100svh - var(--head)); --hub: 71.5vw; --sheet: calc(var(--stage-h) * 2.4); position: fixed; inset: 0; z-index: 20; overflow: hidden; background: #101e29; opacity: 0; visibility: hidden; transition: opacity .9s .15s, visibility .9s .15s; }
+.loader::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#a9d7e814 0 0) var(--hub) 0 / 1px 100% no-repeat, repeating-linear-gradient(#a9d7e80f 0 1px, #0000 1px 40px), repeating-linear-gradient(90deg, #a9d7e80f 0 1px, #0000 1px 40px); }
+.scene-loading { overflow: hidden; scroll-behavior: auto; }
+.scene-loading .loader { opacity: 1; visibility: visible; transition: none; }
+.scene-loading #journey-canvas { transition: none; }
+.plan { position: absolute; inset: 0; overflow: hidden; transform: translateX(calc((var(--part, .02) - 1) * 100%)); transition: transform .8s cubic-bezier(.3, .5, .4, 1); will-change: transform; }
+/* The sheet moves back by as much as its window moves on, so the drawing itself stays still. */
+.plan-sheet { position: absolute; inset: 0; transform: translateX(calc((1 - var(--part, .02)) * 100%)); transition: inherit; will-change: transform; }
+.plan-lines { position: absolute; top: var(--head); left: calc(var(--hub) - var(--sheet) / 2); width: var(--sheet); height: var(--stage-h); background: url("assets/scene/plan.webp") 50% / 100% 100% no-repeat; -webkit-mask: linear-gradient(90deg, #0000, #000 30%); mask: linear-gradient(90deg, #0000, #000 30%); }
+.plan-pen { position: absolute; inset: 0 0 0 auto; width: 2px; background: var(--green); box-shadow: 0 0 22px 3px #8fdcf566; }
+.loader-inner { position: absolute; left: var(--side); bottom: 11svh; width: min(400px, 82vw); opacity: 0; transition: opacity .16s; }
+.scene-loading .loader-inner { opacity: 1; transition: none; }
+.loader-name { font-size: clamp(42px, 5.4vw, 80px); font-weight: 750; font-stretch: 112%; letter-spacing: -.045em; line-height: .96; }
+.loader-name span { color: var(--green); }
+.loader-role { margin-top: 12px; color: var(--muted); font-size: 18px; }
+.loader-text { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: 34px; padding-top: 12px; color: var(--muted); font-size: 16px; }
+.loader-text b { color: var(--ink); font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.loader-text::before, .loader-bar { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: #3a4d58; }
+.loader-bar { background: var(--green); transform-origin: 0 0; transform: scaleX(var(--part, .02)); transition: transform .8s cubic-bezier(.3, .5, .4, 1); }
+@media (max-width: 860px) {
+  .loader { --stage-h: var(--stage); --hub: 50vw; }
+  .plan-lines { background-image: url("assets/scene/plan.s.webp"); -webkit-mask: none; mask: none; }
+  .loader-inner { bottom: 9svh; }
+}
+/* Offered only when loading takes a while. */
+.loader-skip { margin-top: 20px; background: var(--paper); animation: loader-offer .3s 3s both; }
+@keyframes loader-offer { from { opacity: 0; visibility: hidden; } }
+/* While the camera crosses the hall to a far stop, the text steps aside. */
+.journey-stops > * { transition: opacity var(--move); }
+[data-flight] .journey-stops > * { opacity: 0; transition-duration: .16s; }
+
+/* The guided tour's controls. */
+.tour { position: fixed; left: 50%; bottom: 20px; z-index: 11; translate: -50% 0; display: flex; align-items: center; gap: 8px; padding: 9px 9px 9px 18px; overflow: hidden; border: 1px solid #40535f; border-radius: 10px; background: var(--surface); box-shadow: 0 10px 30px #0006; }
+.tour p { min-width: 210px; font-weight: 600; }
+.tour .button { min-height: 44px; }
+body:has(.tour:not([hidden])) .job-readout { bottom: 98px; }
+.tour-time { position: absolute; inset: 0 0 auto; height: 3px; background: var(--green); transform: scaleX(0); transform-origin: 0 0; }
+
+.quick-link, .resume-button { white-space: nowrap; }
+@media (max-width: 860px) {
+  .ask-button { min-height: 44px; }
+  .site-header .brand { line-height: 44px; }
+  .text-link, .email-link, .phone-link, .site-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+  .phone-link { display: flex; margin-top: 0; }
+  .chat-suggestions .button, .bench :is(button, select, summary, input:not([type="checkbox"], [type="range"])) { min-height: 40px; }
+  .tour { left: 10px; right: 10px; bottom: 10px; translate: none; gap: 5px; padding: 8px 8px 7px 12px; }
+  .tour p { flex: 1; min-width: 0; font-size: 14px; line-height: 1.25; }
+  .tour .button { padding-inline: 11px; }
+  body:has(.tour:not([hidden])) .job-readout { bottom: 8px; }
+}
+/* A phone on its side has no height to spare, so the tour's controls sit in the header. */
+@media (max-width: 860px) and (max-height: 480px) { .tour { top: 5px; right: calc(4.5% + 76px); bottom: auto; left: calc(4.5% + 180px); padding-block: 4px; } }

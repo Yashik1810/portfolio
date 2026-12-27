@@ -1,0 +1,5 @@
+// Colours the board artwork for the hall floor: a dark tile, plus its shine and metal.
+import sharp from 'sharp';const S=process.env.ART_WORK+'/art/',R=new URL('../../assets/scene/',import.meta.url).pathname;
+const {data,info}=await sharp(S+'tex/pcb.png').resize(2048).removeAlpha().raw().toBuffer({resolveWithObject:true});const n=info.width*info.height,c=Buffer.alloc(n*3),o=Buffer.alloc(n*3);const lin=(a,b,t)=>a+(b-a)*t;
+for(let i=0;i<n;i++){const cu=data[i*3]/255,au=data[i*3+1]/255,ink=data[i*3+2]/255;const base=[lin(9,34,cu),lin(17,54,cu),lin(23,64,cu)];for(let k=0;k<3;k++){let v=lin(base[k],[190,198,200][k]*.62,ink);v=lin(v,[205,158,88][k],au);c[i*3+k]=v}o[i*3]=255;o[i*3+1]=lin(lin(96,78,cu),70,au);o[i*3+2]=au*255}
+for(const [w,s] of [[2048,''],[1024,'.s']]){await sharp(c,{raw:{width:2048,height:2048,channels:3}}).resize(w).webp({quality:76,effort:6}).toFile(R+'floor'+s+'.webp');await sharp(o,{raw:{width:2048,height:2048,channels:3}}).resize(w/2).webp({quality:74,effort:6}).toFile(R+'floor-orm'+s+'.webp')}

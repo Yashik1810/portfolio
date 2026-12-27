@@ -5,7 +5,7 @@ export const portfolioFacts = {
   },
   resume: {
     label: "Résumé", href: "assets/Yashik_Garg_Resume.pdf",
-    text: "His résumé lists Java and Spring Boot for backend development and SQL databases including PostgreSQL and MySQL. It also lists TypeScript, JavaScript, Python, C/C++, HTML, CSS, Deno, Node.js, Express.js, React, Astro, REST APIs, MongoDB, Drizzle, AWS, Linux/Unix, Redis, Apache Kafka, Docker, Gradle, Jenkins, Git, GitHub, PostHog, Playwright, Postman, and Bruno. AI and ML work includes LLM API integration, RAG, CNNs, PyTorch, TensorFlow, Scikit-learn, OpenCV, and generative AI. He led an 80-member Frosh admissions team supporting more than 3,000 students and a 300-member Saturnalia festival team serving more than 5,000 participants. He received a JEE-based merit scholarship and solved 500+ coding problems."
+    text: "His résumé lists Java and Spring Boot for backend development and SQL databases including PostgreSQL and MySQL. It also lists TypeScript, JavaScript, Python, C/C++, HTML, CSS, Deno, Node.js, Express.js, React, Astro, REST APIs, MongoDB, Drizzle, AWS, Linux/Unix, Redis, Apache Kafka, Docker, Gradle, Jenkins, Git, GitHub, PostHog, Playwright, Postman, and Bruno. AI and ML work includes LLM API integration, RAG, CNNs, PyTorch, TensorFlow, Scikit-learn, OpenCV, and generative AI. He led an 80-member Frosh admissions team supporting more than 3,000 students and a 300-member Saturnalia festival team serving more than 10,000 participants. He received a JEE-based merit scholarship and solved 500+ coding problems."
   },
   experience: {
     label: "Career timeline", href: "#experience",
@@ -13,7 +13,7 @@ export const portfolioFacts = {
   },
   iiit: {
     label: "IIIT Delhi research", href: "#iiit-delhi",
-    text: "Project Intern at IIIT Delhi in summer 2025 with the Wirocomm Research Group and Centre of Excellence on LiFi. Compared supervised learning and reinforcement learning for LiFi/Wi-Fi handover, considering throughput and handover cost. Co-authored Learning-Enabled Throughput-Handover Trade-Offs in Hybrid LiFi/WiFi Networks, awarded Best Paper in the Women in Engineering category at IEEE ANTS 2025. DOI 10.1109/ANTS66931.2025.11429769."
+    text: "Project Intern at IIIT Delhi in summer 2025 with the Wirocomm Research Group and Centre of Excellence on LiFi. Compared supervised learning and reinforcement learning for LiFi/WiFi handover, considering throughput and handover cost. Co-authored Learning-Enabled Throughput-Handover Trade-Offs in Hybrid LiFi/WiFi Networks, awarded Best Paper in the WIE category at IEEE ANTS 2025. DOI 10.1109/ANTS66931.2025.11429769."
   },
   procurpal: {
     label: "Procurpal internship", href: "#procurpal",
@@ -41,11 +41,15 @@ export const portfolioFacts = {
   },
   personal: {
     label: "Personal projects", href: "#personal-work",
-    text: "Renal Monitoring System: prototype with a Gemini/RAG chatbot for chronic kidney disease, CNN palm-image anemia detection (98.24% reported project accuracy), and automated reports. LiFi/Wi-Fi Network Handover System: supervised models predicted signal quality and data rates (96.35% reported project accuracy) and PPO helped choose handovers. Web Ticketing System: atomic transactions handled 3,000+ requests for 500 tickets in a 17-second test without overbooking. QR check-in with real-time verification reduced reported check-in time and latency by 70%. These are project results, not clinical or general performance claims."
+    text: "Renal Monitoring System: prototype with a Gemini/RAG chatbot for chronic kidney disease, CNN palm-image anemia detection (98.24% reported project accuracy), and automated reports. LiFi/WiFi Network Handover System: supervised models predicted signal quality and data rates (96.35% reported project accuracy) and PPO helped choose handovers. Web Ticketing System: atomic transactions handled 3,000+ requests for 500 tickets in a 17-second test without overbooking. QR check-in with real-time verification reduced reported check-in time and latency by 70%. These are project results, not clinical or general performance claims."
   },
   playbook: {
     label: "Support Playbook Assistant", href: "#support-playbook",
     text: "Yashik built a FastAPI and LangGraph prototype for synthetic ETL incident triage. It reads job status and attempts through read-only MCP tools, ranks Markdown runbook sections using sparse TF-IDF vectors in SQLite and cosine similarity, and uses evidence and deterministic rules to cite a supporting section or route to manual review. Proposed restarts and configuration changes need approval and produce only simulated actions. Audit events record stage latency, cited sections, and review decisions. The 30-case synthetic regression suite put the expected runbook in the top three and cited the expected section in all 20 answerable cases, correctly routed all 10 fallback cases, and produced zero fabricated citation IDs."
+  },
+  relay: {
+    label: "Relay", href: "#relay",
+    text: "Relay is a personal project by Yashik: a workspace for tracking issues, planning projects, and running team cycles. It runs on Node.js with its built-in HTTP server and SQLite. Members and guests see only the teams they can access, and server-sent events update other open browsers without a reload. Outside requests go through a triage queue with routing rules. An MCP connector offers local read-only access, and an optional HTTP connector uses OAuth for issue changes. The source is public at github.com/Yashik1810/relay. The Support Playbook Assistant source is at github.com/Yashik1810/support-playbook-assistant."
   },
   credentials: {
     label: "Certifications", href: "#credentials-title",

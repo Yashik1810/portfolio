@@ -153,7 +153,7 @@
     }
     context.strokeStyle = color;
     context.lineWidth = lineWidth;
-    context.shadowColor = "#baf35b";
+    context.shadowColor = "#89b0c5";
     context.shadowBlur = glow;
     context.stroke();
     context.shadowBlur = 0;
@@ -184,8 +184,8 @@
     if (progress === 1) nextLit.add(route.chip);
     context.globalAlpha = 1 - Math.max(0, elapsed - travel) / pulseLinger;
     const glow = compact.matches ? 4 : 8;
-    strokeRoute(route, Math.max(0, end - trail), end, "#a9d961", 2, glow);
-    strokeRoute(route, Math.max(0, end - 11), end, "#e1ff9e", 2.5, glow + 2);
+    strokeRoute(route, Math.max(0, end - trail), end, "#85a4b5", 2, glow);
+    strokeRoute(route, Math.max(0, end - 11), end, "#bbd4e2", 2.5, glow + 2);
     context.globalAlpha = 1;
   }
 
@@ -193,7 +193,7 @@
     frame = 0;
     if (!width || !height) return;
     context.clearRect(0, 0, width, height);
-    context.strokeStyle = "#70895154";
+    context.strokeStyle = "#51758954";
     context.lineWidth = 1;
     context.stroke(traces);
 
@@ -211,7 +211,7 @@
       }
     }
     if (selected) {
-      strokeRoute(selected, 0, selected.length, "#9fcd5c", 1.5, 7);
+      strokeRoute(selected, 0, selected.length, "#7e9bab", 1.5, 7);
       nextLit.add(selected.chip);
     }
     if (!reducedMotion.matches && visible && !document.hidden) {

@@ -1,0 +1,15 @@
+{
+  "name": "yashik-portfolio",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build-site.mjs",
+    "preview": "node --env-file-if-exists=.env scripts/preview.mjs",
+    "test": "node --test tests/portfolio-chat.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "node-html-parser": "^9.0.23",
+    "playwright-core": "1.66.1",
+    "three": "0.188.0"
+  }
+}
