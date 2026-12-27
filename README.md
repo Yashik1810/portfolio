@@ -1,6 +1,29 @@
 # Yashik Garg’s portfolio
 
-Open [index.html](index.html) directly in a browser for a static preview. The site uses plain HTML, CSS, and JavaScript. The Vercel build copies the public pages and assets into `dist/` for serving.
+The site uses plain HTML, CSS, and JavaScript, with a Three.js scene bundled by esbuild. The build copies the public pages and assets into `dist/` and writes the scene to `dist/journey-scene.js`. Opening [index.html](index.html) directly shows the still-image version.
+
+## The 3D tour
+
+Visitors ride a rail cart through one hall. It starts with an introduction and work history, passes each project on its own platform, turns at the far end, and comes back past client work, side projects, skills, leadership, Off the Record, and contact. Projects are separate from each other. Only the two Agenoria stops belong together. The second runs from the worker to the database. Text sits on the left unless a stop's `data-text` says `right`, `bottom`, or `wide`, and `frames` in [scene/main.js](scene/main.js) moves the scene to match. Each stop is a `.stop` section in `index.html`, and longer detail folds into a `<details class="bench">` inside it.
+
+[journey.js](journey.js) maps scroll position to progress, loads the scene, and runs the loading screen and the guided tour. The loading screen is a line drawing of the real first view, laid exactly where the scene appears, so the lines turn into the finished models. It gives way after 15 seconds, when the visitor chooses **Show the page now**, or when the scene cannot run. **Take the tour** scrolls from stop to stop and waits at each one, with controls to pause, skip ahead, or end it. Scrolling by hand pauses it. A link to a stop more than one place away fades the text and flies the camera over the hall instead of scrolling past everything in between.
+
+The scene lives in [scene/](scene). `layout.js` holds the platforms and route, `world.js` the hall, `cart.js` the cart, `robot.js` the guide who rides it, `stands.js` what each stop does, `exhibits.js` the loading of finished models, `light.js` the light on moving parts, and `main.js` the camera and rendering. Still images in `assets/stills` appear with reduced motion or data saving on, when WebGL is unavailable, and if the page opens before the scene is ready. After changing how the scene looks, recapture them with `npm run build && node scripts/capture-stills.mjs`. That script needs Google Chrome.
+
+### Models
+
+The models are built and lit in Blender 4.5 by the Python scripts in [art/](art), one file per stop. Each script places its parts, traces the light, and stores it in the textures, so the browser only shows the result. Finished files are in `assets/scene`. `<stop>.glb` is the shape, `<stop>.webp` the room light, `<stop>-lit.webp` the light from the stop's own lamps, and `.s.webp` and `.s.glb` the smaller copies. Phones only get the small copies. Larger screens start with the small pictures and fetch the full ones for the stops near the visitor. The build adds a compressed `.glbz` next to each model, and browsers that cannot unpack it use the `.glb`. The site never needs the scripts, and the build does not publish them.
+
+To change a model, set `ART_WORK` to a work folder that holds the downloaded models in `assets/models`, surfaces in `assets/surfaces`, and people in `assets/rocketbox`. These downloads are large and are not in this repository.
+
+1. Write the route for Blender with `node art/route.mjs` and the printed pictures with `node art/pic.mjs art/pics/<name>.html`.
+2. Run `blender -b --factory-startup -P art/run.py -- <stop> photo` for a quick look, then `-- <stop> bake 2048` to trace the light. The hall, cart, and client pieces use `pbr` in place of `bake`.
+3. Run `node art/tools/pack.mjs <stop>` to write the small files for the site, then `node art/tools/phone.mjs <stop>` for the lighter phone model (not needed for the hall and cart). The tools need `sharp`, `meshoptimizer`, `@gltf-transform/core`, `@gltf-transform/extensions`, and `@gltf-transform/functions`.
+4. After a change to the first view, redraw the loading screen with `art/tools/plan.mjs` and `art/tools/planenc.mjs`.
+
+## Shared content and Quick view
+
+Case studies and service descriptions live in [content.js](content.js). The page shows them in dialogs, and [build-quick.mjs](scripts/build-quick.mjs) combines them with `index.html` to write `quick.html`, a plain page with everything on it that prints well. Edit the content once and both pages follow. The build stops with an error if a part it needs is missing from `index.html`.
 
 ## Local development
 
@@ -8,12 +31,16 @@ With Node.js and npm installed, run these commands from the project directory.
 
 ```sh
 cp -n .env.example .env
-npx vercel dev
+npm install
+npm run build
+npm run preview
 ```
+
+Open `http://localhost:4173`. The preview serves `dist/` and both API routes. Build again and refresh to see a change. To test with Vercel's own tooling, run `npx vercel dev`.
 
 Sign in and select the portfolio project when prompted. Open the URL printed by the CLI, normally `http://localhost:3000`. Use `node scripts/build-site.mjs` for a standalone static build. [Vercel CLI development](https://vercel.com/docs/cli/dev)
 
-Work has filters for Product, Platform, and Personal projects. The optional tour follows the existing sections, and the Agenoria lab can replay or step through a simulated worker retry. The Visual Site Builder starts with a short cursor walkthrough and offers the full tutorial on demand. Publishing creates a snapshot in the fragment of a storefront URL. Compare shows the draft and published copy side by side with catalogue availability supplied separately. The simulations use fictional records. The included résumé is the supplied PDF.
+The Agenoria lab can replay or step through a simulated worker retry. The Visual Site Builder starts with a short cursor walkthrough and offers the full tutorial on demand. Publishing creates a snapshot in the fragment of a storefront URL. Compare shows the draft and published copy side by side with catalogue availability supplied separately. The simulations use fictional records. The included résumé is the supplied PDF.
 
 ## Vercel deployment
 
@@ -31,7 +58,7 @@ The model selects passages from the public notes. The server validates those IDs
 
 ## Off the Record
 
-The public About section pairs a Spotify selection with the latest three completed Hevy sessions and a calendar for the current and previous month. Use Vercel Dev to preview the Spotify player on your computer.
+The Off the Record stop pairs a Spotify selection with the latest three completed Hevy sessions and a calendar for the current and previous month. Use Vercel Dev to preview the Spotify player on your computer.
 
 1. Set `SPOTIFY_FEATURED_URL` in your ignored `.env` for local testing, or in Vercel’s Production environment for the live site. Use a public Spotify track, playlist, or album link. Update or clear the optional `SPOTIFY_FEATURED_ARTIST` byline when changing the selection. Restart Vercel Dev after a local change or redeploy after a production change. To pick from your recent plays, run `python3 scripts/connect_spotify.py --update-portfolio` with the same Spotify Developer app Client ID. Its redirect URI must include `http://127.0.0.1:8765/callback`. [Vercel environment variables](https://vercel.com/docs/environment-variables) · [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)
 2. The site displays the [saved Hevy workout summary](assets/hevy-workouts.js) with its last sync date. Refresh that file from the connected Hevy account and redeploy to publish a newer snapshot. The calendar shows daily workout counts, the longest streak in each month, and monthly volume. Volume is weight multiplied by reps, with warm-ups excluded. The recent list shows up to three completed sessions with titles, dates, approximate durations, exercise names, and set counts. Workout dates use India time.
@@ -52,6 +79,10 @@ Use this prompt in a scheduled task attached to the local portfolio project. It 
 - The research entry links to the [paper](https://doi.org/10.1109/ANTS66931.2025.11429769) and the [IEEE ANTS award announcement](https://www.linkedin.com/posts/ieee-ants-04636522a_congratulations-to-the-best-paper-awardees-activity-7407697118221488129-k7ba).
 
 ## Artwork
+
+The 3D scene combines models made for this site with scanned objects and photographed surfaces from [Poly Haven](https://polyhaven.com/license), which are in the public domain (CC0). The people at the Leadership stop come from the [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox) under the MIT licence, included in [assets/scene/Rocketbox-LICENSE.txt](assets/scene/Rocketbox-LICENSE.txt). They are stock characters and do not show real team members.
+
+Headings and text use [Archivo](https://github.com/Omnibus-Type/Archivo) under the [SIL Open Font License](assets/fonts/Archivo-LICENSE.txt).
 
 The circuit board uses technology marks from [Devicon](https://github.com/devicons/devicon) and [Simple Icons](https://simpleicons.org/) and concept icons from [Lucide](https://lucide.dev/). License files are included in [assets/stack-icons](assets/stack-icons).
 
@@ -76,6 +107,8 @@ Shared hero prompt
 [Studio lamp photograph for the builder demo](assets/studio-lamp.webp)
 
 > Use case: product-mockup. A wide landscape editorial photograph for the hero of an original fictional lighting design studio storefront. At right of center, a single sculptural dome table lamp made of rich deep oxblood lacquered metal, with small gently illuminated opal glass diffuser beneath the dome, on a plinth of blue-grey concrete. Wide airy warm lilac-grey studio backdrop, strong late afternoon directional light, well-defined diagonal shadows, pared-back premium design magazine art direction. Show the full lamp and generous negative space on the left and around the silhouette. The lamp should feel architecturally designed, tangible, and simple. Use subtle photographic grain and precise textures. Horizontal 3:2 composition. No people, lettering, logos, watermark, graphic overlays, or typography.
+
+The client section shows diagrams drawn in `index.html`. After editing one, run `node scripts/capture-diagrams.mjs` to update the monitor in the scene. The six client pictures below are no longer used on the page.
 
 [Industrial catalogue artwork](assets/catalogue-hydraulics.webp)
 
