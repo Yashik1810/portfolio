@@ -1,6 +1,6 @@
 import { CanvasTexture, CatmullRomCurve3, CircleGeometry, Color, CylinderGeometry, Group, InstancedMesh, LineCurve3, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, PlaneGeometry, Quaternion, SRGBColorSpace, TorusGeometry, Vector3 } from "three";
-import { CART_RISE, CART_SCALE, dataDisk, parkedCarts } from "./cart.js";
-import { loadParts } from "./exhibits.js";
+import { CART_RISE, CART_SCALE, dataDisk, parkedCarts, useParked } from "./cart.js";
+import { loadParts, loadShapes } from "./exhibits.js";
 import { Kit, additive, clamp, ease, mix, overshoot } from "./kit.js";
 import { near, settleAt, stations } from "./layout.js";
 import { wornMaterial } from "./light.js";
@@ -379,6 +379,7 @@ export const exhibits = {
   queue: {
     live,
     rails: true,
+    extra: async (lite) => lite && useParked(await loadShapes("cart-min")),
     async build(loaded) {
       const group = stand("queue", loaded);
       const wall = -40 - stations.queue.at[0];

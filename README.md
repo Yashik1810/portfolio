@@ -18,7 +18,7 @@ To change a model, set `ART_WORK` to a work folder that holds the downloaded mod
 
 1. Write the route for Blender with `node art/route.mjs` and the printed pictures with `node art/pic.mjs art/pics/<name>.html`.
 2. Run `blender -b --factory-startup -P art/run.py -- <stop> photo` for a quick look, then `-- <stop> bake 2048` to trace the light. The hall, cart, and client pieces use `pbr` in place of `bake`.
-3. Run `node art/tools/pack.mjs <stop>` to write the small files for the site, then `node art/tools/phone.mjs <stop>` for the lighter phone model (not needed for the hall and cart). The tools need `sharp`, `meshoptimizer`, `@gltf-transform/core`, `@gltf-transform/extensions`, and `@gltf-transform/functions`.
+3. Run `node art/tools/pack.mjs <stop>` to write the small files for the site, then `node art/tools/phone.mjs <stop>` for the lighter phone model (not needed for the hall and cart). After changing the cart, run `node art/tools/parked.mjs` for the light copy that waits in line on a phone (it also needs `gltfpack`). The tools need `sharp`, `meshoptimizer`, `@gltf-transform/core`, `@gltf-transform/extensions`, and `@gltf-transform/functions`.
 4. After a change to the first view, redraw the loading screen with `art/tools/plan.mjs` and `art/tools/planenc.mjs`.
 
 ## Shared content and Quick view

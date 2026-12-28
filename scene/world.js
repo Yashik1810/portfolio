@@ -1,6 +1,7 @@
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, Group, InstancedMesh, LOD, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, Quaternion, RepeatWrapping, TubeGeometry, Vector3, Vector4
+  BoxGeometry, BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, DataTexture, Group, InstancedMesh, LOD, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, Quaternion, RedFormat, RepeatWrapping, TubeGeometry, Vector3
 } from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { GAUGE, RAIL_DROP } from "./cart.js";
 import { seeded } from "./kit.js";
 import { texture } from "./exhibits.js";
@@ -15,29 +16,40 @@ const one = new Vector3(1, 1, 1);
 const tilt = Math.atan(SLOPE);
 const TILE = 16;
 
-/** Light spills off each stop onto the hall floor around it, and the floor right under a stop stays dark. */
-const spots = Object.values(stations).map(({ at, size }) => new Vector4(at[0], at[2], size[0] / 2, size[1] / 2));
+/**
+ * Light spills off each stop onto the hall floor around it, and the floor right under a stop stays dark.
+ * It never changes, so it is worked out once into a small picture of the hall from above.
+ */
+const HALL = { x: -56, z: -210, width: 112, length: 256 };
+let pools;
+function pooledLight() {
+  const [across, down] = [112, 256];
+  const data = new Uint8Array(across * down);
+  const soft = (value) => { const v = Math.min(1, Math.max(0, value)); return v * v * (3 - 2 * v); };
+  for (const { at, size } of Object.values(stations)) for (let j = 0; j < down; j++) for (let i = 0; i < across; i++) {
+    const x = Math.abs(HALL.x + (i + 0.5) / across * HALL.width - at[0]) - size[0] / 2;
+    const z = Math.abs(HALL.z + (j + 0.5) / down * HALL.length - at[2]) - size[1] / 2;
+    const away = Math.hypot(Math.max(x, 0), Math.max(z, 0)) + Math.min(Math.max(x, z), 0);
+    const light = Math.exp(-Math.max(away - 1.5, 0) * 0.105) * soft((away + 2.6) / 4.2);
+    data[j * across + i] = Math.max(data[j * across + i], Math.round(light * 255));
+  }
+  const map = new DataTexture(data, across, down, RedFormat);
+  map.minFilter = map.magFilter = LinearFilter;
+  map.needsUpdate = true;
+  return map;
+}
 function pooled(material, base = 0.3) {
   material.onBeforeCompile = (shader) => {
-    shader.uniforms.spots = { value: spots };
-    shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 hallAt;").replace("#include <project_vertex>", `#include <project_vertex>
+    shader.uniforms.pools = { value: (pools ??= pooledLight()) };
+    shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 hallAt;").replace("#include <project_vertex>", `#include <project_vertex>
       vec4 inHall = vec4(transformed, 1.0);
       #ifdef USE_INSTANCING
         inHall = instanceMatrix * inHall;
       #endif
-      hallAt = (modelMatrix * inHall).xyz;`);
+      hallAt = ((modelMatrix * inHall).xz - vec2(${HALL.x.toFixed(1)}, ${HALL.z.toFixed(1)})) / vec2(${HALL.width.toFixed(1)}, ${HALL.length.toFixed(1)});`);
     shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>
-      varying vec3 hallAt;
-      uniform vec4 spots[${spots.length}];
-      float pool() {
-        float light = 0.0;
-        for (int i = 0; i < ${spots.length}; i++) {
-          vec2 gap = abs(hallAt.xz - spots[i].xy) - spots[i].zw;
-          float away = length(max(gap, 0.0)) + min(max(gap.x, gap.y), 0.0);
-          light = max(light, exp(-max(away - 1.5, 0.0) * 0.105) * smoothstep(-2.6, 1.6, away));
-        }
-        return ${base.toFixed(2)} + light * 0.95;
-      }`).replace("#include <opaque_fragment>", `outgoingLight *= pool();
+      varying vec2 hallAt;
+      uniform sampler2D pools;`).replace("#include <opaque_fragment>", `outgoingLight *= ${base.toFixed(2)} + texture2D(pools, hallAt).r * 0.95;
       // Bright reflections roll off softly, so the glossy floor never outshines a stop.
       outgoingLight /= 1.0 + 1.6 * max(max(outgoingLight.r, outgoingLight.g), outgoingLight.b);
       #include <opaque_fragment>`);
@@ -80,13 +92,6 @@ export function railGeometry(line, side, steps) {
 export const railMetal = () => new MeshStandardMaterial({ color: "#b4b8ba", metalness: 1, roughness: 0.26 });
 const inside = (point, spare) => Object.values(stations).some(({ at, size }) => Math.abs(point.x - at[0]) < size[0] / 2 + spare && Math.abs(point.z - at[2]) < size[1] / 2 + spare);
 
-/** Instances of one baked part. */
-export const copies = (part, material, count) => {
-  const mesh = new InstancedMesh(part.geometry, material, count);
-  mesh.frustumCulled = false;
-  return mesh;
-};
-
 /** The line between the stops. Each stop brings its own sleepers, because they were lit with it. */
 function tracks(parts, material, lite) {
   const group = new Group();
@@ -94,7 +99,8 @@ function tracks(parts, material, lite) {
   const pieces = 24;
   for (let i = 0; i < pieces; i++) {
     const stretch = { getPointAt: (t) => path.getPointAt((i + t) / pieces), getTangentAt: (t) => path.getTangentAt((i + t) / pieces) };
-    for (const side of [-GAUGE, GAUGE]) group.add(new Mesh(railGeometry(stretch, side, lite ? 30 : 48), (group.userData.metal ??= railMetal())));
+    // Both rails are one shape, so they take one draw.
+    group.add(new Mesh(mergeGeometries([-GAUGE, GAUGE].map((side) => railGeometry(stretch, side, lite ? 30 : 48))), (group.userData.metal ??= railMetal())));
   }
   // The line begins a little behind the cart, at the buffer stop.
   const [first, ahead] = [path.getPointAt(0), path.getTangentAt(0)];
@@ -124,10 +130,11 @@ function tracks(parts, material, lite) {
     rotation.setFromRotationMatrix(matrix.makeBasis(across, new Vector3().crossVectors(ahead, across), ahead));
     sleepers[Math.floor(i / stretch)].setMatrixAt(i % stretch, matrix.compose(point.clone().setY(point.y - RAIL_DROP - 0.099), rotation, one));
   });
-  const legs = copies(parts.post, material, posts.length);
-  posts.forEach(([point, height], i) => legs.setMatrixAt(i, matrix.compose(new Vector3(point.x, floorAt(point.z), point.z), rotation.identity(), new Vector3(1, height, 1))));
-  for (const mesh of sleepers) mesh.computeBoundingSphere();
-  group.add(...sleepers, legs);
+  const legs = [];
+  for (let i = 0; i < posts.length; i += stretch) legs.push(new InstancedMesh(parts.post.geometry, material, Math.min(stretch, posts.length - i)));
+  posts.forEach(([point, height], i) => legs[Math.floor(i / stretch)].setMatrixAt(i % stretch, matrix.compose(new Vector3(point.x, floorAt(point.z), point.z), rotation.identity(), new Vector3(1, height, 1))));
+  for (const mesh of [...sleepers, ...legs]) mesh.computeBoundingSphere();
+  group.add(...sleepers, ...legs);
   return group;
 }
 
@@ -223,7 +230,7 @@ function walls(parts, { map, orm }, lite) {
     rows.set(key, [...(rows.get(key) ?? []), place]);
   }
   for (const row of rows.values()) {
-    group.add(crowd([parts.rack, parts.rackfar, parts.rackmin], lit, row.length * 3, lite ? [0, 30, 70] : [0, 40, 85], (i) => {
+    group.add(crowd([parts.rack, parts.rackfar, parts.rackmin], lit, row.length * 3, lite ? [0, 22, 60] : [0, 40, 85], (i) => {
       const [x, z, angle] = row[Math.floor(i / 3)];
       return matrix.compose(new Vector3(x, floorAt(z) - 1 + (i % 3) * 14, z), rotation.setFromAxisAngle(up, angle), one);
     }, lite && 150));

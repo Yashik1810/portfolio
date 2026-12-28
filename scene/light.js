@@ -49,6 +49,8 @@ export function createLighting(renderer, scene, stops) {
 
   const probes = stops.map(() => fallback);
   let last = "";
+  // Reflections are mixed a few levels per frame, because switching targets is slow on a phone.
+  let [due, level] = [0, 0];
   const [from, to] = [new Vector3(), new Vector3()];
   return {
     key,
@@ -61,7 +63,7 @@ export function createLighting(renderer, scene, stops) {
       last = "";
     },
     /** `place` counts the pauses, and `spot` is where the cart is. */
-    update(place, spot, names) {
+    update(place, spot, names, whole) {
       const low = Math.min(Math.floor(place), stops.length - 1);
       const high = Math.min(low + 1, stops.length - 1);
       const amount = Math.min(1, Math.max(0, (place - low - 0.2) / 0.6));
@@ -73,7 +75,11 @@ export function createLighting(renderer, scene, stops) {
         mixer.uniforms.a.value = probes[low];
         mixer.uniforms.b.value = probes[high];
         mixer.uniforms.amount.value = step;
-        for (let level = 0; level < levels; level++) {
+        due = levels;
+      }
+      if (due) {
+        for (let left = whole ? levels : 2; left-- && due; due--) {
+          level = (level + 1) % levels;
           mixer.uniforms.level.value = level;
           six.activeMipmapLevel = level;
           blended.viewport.set(0, 0, blended.width >> level, blended.height >> level);
