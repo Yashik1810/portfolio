@@ -116,8 +116,8 @@ export async function mount(canvas, { onPick, onHover, onEvent, onShow, onTags, 
   scene.background = new Color(BACKGROUND);
   const lite = canvas.clientWidth <= 860;
   // Phones see less far, and whatever the haze hides is not drawn.
-  const sight = lite ? 128 : 205;
-  scene.fog = new Fog(BACKGROUND, 46, sight);
+  const sight = lite ? 114 : 205;
+  scene.fog = new Fog(BACKGROUND, lite ? 43 : 46, sight);
   const homes = pauses.map((pause) => Object.entries(spans).find(([, [from, to]]) => at[pause] >= from && at[pause] <= to)?.[0] ?? "start");
   const lighting = createLighting(renderer, scene, pauses);
   const { key } = lighting;
@@ -125,6 +125,9 @@ export async function mount(canvas, { onPick, onHover, onEvent, onShow, onTags, 
   sendTo(renderer, () => (opened && !pixelRatio ? nextFrame() : pause()));
   // A large screen first gets every stop with small pictures, and the full ones only near the visitor. Still images need them all.
   const draft = !lite && !pixelRatio;
+  // A phone does so only for the stop in front of the visitor, unless it is short of memory or saving data.
+  const refine = draft || (!pixelRatio && !navigator.connection?.saveData && !(navigator.deviceMemory < 4));
+  const [arrive, leave] = lite ? [0.35, 0.8] : [1.1, 1.7];
   /** Fetches everything one exhibit is made of. */
   const collect = (name) => {
     const { build, pictures = [], extra, ...options } = exhibits[name];
@@ -171,15 +174,15 @@ export async function mount(canvas, { onPick, onHover, onEvent, onShow, onTags, 
   let sharpening = false;
   /** Gives the stops beside the visitor their full pictures, and takes them back from the stops left behind. */
   async function sharpenNear() {
-    if (!draft || !opened || sharpening) return;
+    if (!refine || !opened || sharpening) return;
     sharpening = true;
     const failed = new Set();
     for (;;) {
-      for (const name of sharp) if (reach(name, goal) > 1.7) {
+      for (const name of sharp) if (reach(name, goal) > leave) {
         models[name].soften();
         sharp.delete(name);
       }
-      const [name] = Object.keys(models).filter((name) => !sharp.has(name) && !failed.has(name) && reach(name, goal) < 1.1).sort((a, b) => reach(a, goal) - reach(b, goal));
+      const [name] = Object.keys(models).filter((name) => !sharp.has(name) && !failed.has(name) && reach(name, goal) < arrive).sort((a, b) => reach(a, goal) - reach(b, goal));
       if (!name) break;
       // Without its full pictures, a stop keeps the small ones.
       await models[name].sharpen().then(() => sharp.add(name), () => failed.add(name));
@@ -223,7 +226,7 @@ export async function mount(canvas, { onPick, onHover, onEvent, onShow, onTags, 
   };
   const aboard = new Vector3();
   const bearing = (from, to) => [Math.atan2(to.x - from.x, to.z - from.z), Math.atan2(to.y - from.y, Math.hypot(to.x - from.x, to.z - from.z))];
-  const camera = new PerspectiveCamera(34, 1, 0.5, 260);
+  const camera = new PerspectiveCamera(34, 1, 0.5, lite ? sight : 260);
   const eye = new Vector3();
   const look = new Vector3();
   const pointer = new Vector2();
@@ -233,7 +236,9 @@ export async function mount(canvas, { onPick, onHover, onEvent, onShow, onTags, 
   let side = 0;
   let rise = 0;
   // Sharp enough for a dense screen, at about half the work of its full resolution.
-  let maxRatio = 1.5;
+  // A phone's stage is small, so more sharpness costs it little. Its work is in the shapes.
+  let maxRatio = lite ? 2.5 : 1.5;
+  const minRatio = lite ? 1.5 : 0.8;
   let ratio = 1;
   let goal = 0;
   let progress = 0;
@@ -406,7 +411,7 @@ export async function mount(canvas, { onPick, onHover, onEvent, onShow, onTags, 
     }
     cart.float(time, held);
 
-    lighting.update(progress, cart.group.position, homes);
+    lighting.update(progress, cart.group.position, homes, !delta);
   }
 
   /** Lowers the resolution a little at a time until frames arrive steadily. */
@@ -421,9 +426,9 @@ export async function mount(canvas, { onPick, onHover, onEvent, onShow, onTags, 
       // Fewer pixels did not help, so something else sets the pace, such as a battery saver. Keep the sharper picture.
       maxRatio = tried.ratio;
       steady = true;
-    } else if (average > 18.5 && ratio > 0.8) {
+    } else if (average > 18.5 && ratio > minRatio) {
       tried = { average, ratio };
-      maxRatio = Math.max(0.8, ratio * 0.82);
+      maxRatio = Math.max(minRatio, ratio * 0.82);
     } else {
       tried = undefined;
       return;
@@ -500,7 +505,7 @@ export async function mount(canvas, { onPick, onHover, onEvent, onShow, onTags, 
   function draw(delta = 0) {
     place(delta);
     const { ui, network, api, queue, worker, database } = parts;
-    for (const [name, { at: [x, y, z] }] of Object.entries(stations)) if (parts[name]) parts[name].group.visible = Math.hypot(camera.position.x - x, camera.position.z - z) < sight + 6;
+    for (const [name, { at: [x, y, z] }] of Object.entries(stations)) if (parts[name]) parts[name].group.visible = Math.hypot(camera.position.x - x, camera.position.z - z) < sight + (lite ? -4 : 6);
     const close = (name, reach) => 1 - clamp(distance(progress, spans[name]) / reach);
     ui?.update(together, awake.ui, time);
     network?.update(carrier, close("network", 0.8), time);
@@ -557,7 +562,7 @@ export async function mount(canvas, { onPick, onHover, onEvent, onShow, onTags, 
     if (!width || !height) return;
     tall = width <= 860;
     shots = shotList(tall);
-    ratio = pixelRatio ?? Math.min(devicePixelRatio || 1, tall ? 1.5 : 2, maxRatio);
+    ratio = pixelRatio ?? Math.min(devicePixelRatio || 1, maxRatio);
     const shadow = tall ? 512 : 1024;
     if (key.shadow.mapSize.x !== shadow) {
       key.shadow.mapSize.set(shadow, shadow);

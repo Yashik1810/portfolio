@@ -24,13 +24,18 @@ export const DISK = 0.7;
 // The modelled parts, set once they have loaded.
 let full;
 let light;
+let plain;
 let parked;
 export function useCart({ map, orm }, simple, detailed = simple) {
-  const shape = (part) => (part.isMesh ? part : part.children[0]).geometry;
-  const skin = wornMaterial(map, orm);
-  full = { skin, ...Object.fromEntries(Object.entries(detailed).map(([name, part]) => [name, { geometry: shape(part), at: part.position }])) };
+  full = { skin: wornMaterial(map, orm), ...listed(detailed) };
+  light = listed(simple);
+  plain = parked = undefined;
+}
+const listed = (shapes) => Object.fromEntries(Object.entries(shapes).map(([name, part]) => [name, { geometry: (part.isMesh ? part : part.children[0]).geometry, at: part.position }]));
+/** A phone draws the carts that wait in line with even fewer triangles. Their wheels stay the same, because spokes need them. */
+export function useParked(shapes) {
+  plain = { ...light, ...listed(shapes) };
   parked = undefined;
-  light = Object.fromEntries(Object.entries(simple).map(([name, part]) => [name, { geometry: shape(part), at: part.position }]));
 }
 
 /** Lamps on the shuttle: a running light, two headlights, side strips, and the ring under the robot. */
@@ -54,21 +59,22 @@ export function dataDisk(glow) {
 /** Parked carts that share one set of geometry. `place` puts one on the line and turns its robot by `turn`. */
 export async function parkedCarts(glow, count) {
   const group = new Group();
+  const shapes = plain ?? light;
   const moved = (geometry, matrix) => geometry.clone().applyMatrix4(matrix);
-  const at = (name) => new Matrix4().makeTranslation(light[name].at);
+  const at = (name) => new Matrix4().makeTranslation(shapes[name].at);
   const turn = (x, y, z) => new Matrix4().makeRotationFromEuler(new Euler(x, y, z));
-  const chassis = parked ??= mergeGeometries(["body", "wheels-front", "wheels-back"].map((name) => moved(light[name].geometry, at(name))));
+  const chassis = parked ??= mergeGeometries(["body", "wheels-front", "wheels-back"].map((name) => moved(shapes[name].geometry, at(name))));
   await rest();
   const seat = new Matrix4().compose(new Vector3(0, STAND, 0), new Quaternion(), new Vector3().setScalar(ROBOT));
   const doze = glow === "unlit" ? 0.2 : -0.1;
-  const figure = [light.torso.geometry.clone(), moved(light.head.geometry, at("head").multiply(turn(doze, 0, 0)))];
+  const figure = [shapes.torso.geometry.clone(), moved(shapes.head.geometry, at("head").multiply(turn(doze, 0, 0)))];
   for (const [side, name] of [[-1, "l"], [1, "r"]]) {
     const [swing, out, bend] = side < 0 ? CARRY : REST;
     const shoulder = at(`upper-${name}`).multiply(turn(swing, 0, side * out));
-    figure.push(moved(light[`upper-${name}`].geometry, shoulder));
-    figure.push(moved(light[`fore-${name}`].geometry, shoulder.clone().multiply(new Matrix4().makeTranslation(0, ELBOW * ROBOT, 0)).multiply(turn(bend, 0, 0))));
+    figure.push(moved(shapes[`upper-${name}`].geometry, shoulder));
+    figure.push(moved(shapes[`fore-${name}`].geometry, shoulder.clone().multiply(new Matrix4().makeTranslation(0, ELBOW * ROBOT, 0)).multiply(turn(bend, 0, 0))));
   }
-  figure.push(moved(light.disk.geometry, seat.clone().multiply(new Matrix4().makeTranslation(...PALM)).multiply(turn(-0.2, 0, 0)).scale(new Vector3().setScalar(IN_HAND))));
+  figure.push(moved(shapes.disk.geometry, seat.clone().multiply(new Matrix4().makeTranslation(...PALM)).multiply(turn(-0.2, 0, 0)).scale(new Vector3().setScalar(IN_HAND))));
   await rest();
   const lamps = new Kit();
   cartLights(lamps);
@@ -111,6 +117,11 @@ export async function parkedCarts(glow, count) {
 const unseen = new MeshBasicMaterial({ colorWrite: false, depthWrite: false });
 function castFrom(mesh, name) {
   mesh.receiveShadow = true;
+  // A phone already draws the plain model, so it casts the shadow itself.
+  if (mesh.geometry === light[name].geometry) {
+    mesh.castShadow = true;
+    return;
+  }
   const caster = new Mesh(light[name].geometry, unseen);
   caster.castShadow = true;
   caster.raycast = () => {};

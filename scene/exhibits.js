@@ -196,8 +196,8 @@ export async function loadExhibit(name, { lite, draft, sharpness = 4, board = tr
   const levels = newLevels();
   const looks = [0, 1].map((i) => ({ map: drafts[i], lit: drafts[i + 2] && { value: drafts[i + 2] }, users: [] }));
   const wear = (maps) => looks.forEach((look, i) => {
-    for (const material of look.users) material.map = maps[i];
-    if (look.lit) look.lit.value = maps[i + 2];
+    if (maps[i]) for (const material of look.users) material.map = maps[i];
+    if (look.lit && maps[i + 2]) look.lit.value = maps[i + 2];
   });
   const baked = (own) => bakedMaterial(looks[0], own);
   const surfaces = { baked: baked(levels), board: board && bakedMaterial(looks[1], levels) };
@@ -208,11 +208,12 @@ export async function loadExhibit(name, { lite, draft, sharpness = 4, board = tr
     if (child.name.startsWith("rail") && !rails) continue;
     parts[child.name] = child.userData.pivot ? unpack(child) : child;
     child.traverse((mesh) => { if (mesh.isMesh) mesh.material = surfaces[mesh.material.name] || live(child.name); });
-    // Seen from another stop, half the triangles look the same.
-    if (child.name === "set" && child.userData.far) {
+    // Seen from another stop, half the triangles look the same. The loader leaves the note about them on each mesh.
+    const far = child.name === "set" && child.children[0]?.userData.far;
+    if (far) {
       const whole = child.clone(false);
       const plain = child.clone(false);
-      [...child.children].forEach((mesh, i) => (i < child.userData.far ? whole : plain).add(mesh));
+      [...child.children].forEach((mesh, i) => (i < far ? whole : plain).add(mesh));
       group.add(new LOD().addLevel(whole, 0).addLevel(plain, lite ? 30 : 42));
     } else group.add(child);
     if (own?.test(child.name)) {
@@ -225,7 +226,8 @@ export async function loadExhibit(name, { lite, draft, sharpness = 4, board = tr
   return {
     group, parts, levels, baked,
     async sharpen() {
-      full = await collect("");
+      // A phone has less memory, so there only the things on the board get their full picture.
+      full = lite ? [await texture(name, sharpness)] : await collect("");
       wear(full);
     },
     soften() {
